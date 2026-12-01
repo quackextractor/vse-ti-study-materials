@@ -446,7 +446,40 @@ EXAMPLES: tuple[Example, ...] = (
             "n = 2^(h+1) − 1; z n = 15 vyjde h = 3, ne 4.",
             "Listy jsou 2^h, ne 2^(h+1); u n = 15 je jich 8.",
         ),
-        source="3b PRE_READ s. 2–4; 3b VYUKA s. 4–10",
+        source="3b PRE_READ s. 2-4; 3b VYUKA s. 4-10",
+    ),
+    Example(
+        code="9",
+        title="Desetinný zlomek do dvojkové soustavy",
+        promise="Base-N umí jen celá čísla; zlomek převedeš násobením 2^n a posunem binární čárky.",
+        mode="Base-N",
+        cases=(
+            Case(
+                label="0,8125₁₀ → 0,1101₂",
+                expression="0,8125 × 16 = 13; 13₁₀ → 1101₂; čárka o 4 místa",
+                screen_expr="13",
+                steps=(
+                    Step(("MENU", "1"), "Math", "Začni v Calculate; Base-N desetinnou čárku neumí."),
+                    Step(("0", "dot", "8", "1", "2", "5", "mul", "1", "6", "eq"),
+                         "13", "0,8125 × 16 = 13; musí vyjít celé číslo."),
+                    Step(("MENU", "3"), "Base-N", "Přepni do Base-N."),
+                    Step(("1", "3", "eq"), "13", "Zadej celé číslo 13."),
+                    Step(("log",),
+                         "0000 0000 0000 0000\n0000 0000 0000 1101",
+                         "BIN zobrazí 1101; před něj dej 0, a posuň čárku o 4 místa."),
+                ),
+                result="0000 0000 0000 0000\n0000 0000 0000 1101",
+                answer="0,1101₂",
+                value=13,
+                tag="Dec→Bin",
+            ),
+        ),
+        traps=(
+            "Base-N nepřijímá desetinnou čárku; zlomek musíš nejdřív vynásobit 2^n.",
+            "Počet bitů za čárkou je n. Tady 16 = 2^4, proto 0,1101, ne 0,01101.",
+            "Násobení musí dát celé číslo. Pro 0,1₁₀ je binární zápis nekonečný.",
+        ),
+        source="1a VYUKA s. 8-12; 1a PRE_READ s. 3-4; manuál fx-991EX s. 23",
     ),
 )
 
@@ -535,6 +568,6 @@ PRACTICE = {
         parts=("Dokonale vyvážený strom má 63 uzlů. Urči výšku a počet listů.",
                "Dokonale vyvážený strom má 1 048 575 uzlů. Urči výšku a počet listů."),
         answers=("h = 5; listů 32", "h = 20; listů 1 048 576"),
-        steps=("log(2,64)−1 = a 2^5 =", "log(2,1048576)−1 = a 2^20 ="),
+        steps=("log(2,64)-1 = a 2^5 =", "log(2,1048576)-1 = a 2^20 ="),
     ),
 }

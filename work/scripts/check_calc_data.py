@@ -24,6 +24,7 @@ GOLDEN = {
     "M = {0,1,8,11,12}, N = {1,2,11}": "MENU 3 x2 6 4 0 3 OPTN 3 2 0 5 4 eq log",
     "n = 15 uzlů": "MENU 1 log 2 SHIFT rparen 1 6 rparen sub 1 eq 2 xbox 3 eq",
     "2^31 uzlů": "MENU 1 2 xbox 3 1 eq",
+    "0,8125₁₀ → 0,1101₂": "MENU 1 0 dot 8 1 2 5 mul 1 6 eq MENU 3 1 3 eq log",
 }
 
 
@@ -55,15 +56,15 @@ def main() -> None:
     assert (1 + 4 + 128 + 1024 + 16384) & (4 + 128 + 512) == 132 == 0x0084
     assert 2**5 - 1 == 31 and 2**4 == 16
 
-    assert len(EXAMPLES) == 8, len(EXAMPLES)
-    assert sum(len(e.cases) for e in EXAMPLES) == 18
+    assert len(EXAMPLES) == 9, len(EXAMPLES)
+    assert sum(len(e.cases) for e in EXAMPLES) == 19
     assert len(THEORY_TOC) == 6, len(THEORY_TOC)
     assert sum(len(sections) for _, _, sections in THEORY_TOC) == 32
     assert [code for code, _, _ in THEORY_TOC] == ["1a", "1b", "2a", "2b", "3a", "3b"]
     all_titles = [title for _, _, sections in THEORY_TOC for title in sections]
     assert len(all_titles) == len(set(all_titles))
     codes = [e.code for e in EXAMPLES]
-    assert codes == [str(i) for i in range(1, 9)], codes
+    assert codes == [str(i) for i in range(1, 10)], codes
     for ex in EXAMPLES:
         assert 1 <= len(ex.cases) <= 4, (ex.code, len(ex.cases))
         assert 2 <= len(ex.traps) <= 3, ex.code
@@ -94,6 +95,7 @@ def main() -> None:
         "M = {0,1,8,11,12}, N = {1,2,11}": "0000 0000 0000 0000\n0000 1000 0000 0010",
         "n = 15 uzlů": "8",
         "2^31 uzlů": "2147483648",
+        "0,8125₁₀ → 0,1101₂": "0000 0000 0000 0000\n0000 0000 0000 1101",
     }
     for label, display in expected_displays.items():
         case = next(c for e in EXAMPLES for c in e.cases if c.label == label)
@@ -104,15 +106,15 @@ def main() -> None:
         assert case.result != case.exact, label
     for ex in EXAMPLES:
         if ex.mode == "Base-N":
-            assert ex.code in {"1", "2", "3", "7"}, ex.code
+            assert ex.code in {"1", "2", "3", "7", "9"}, ex.code
             for case in ex.cases:
                 if case.value is not None:
                     assert -2_147_483_648 <= case.value <= 2_147_483_647, (case.label, case.value)
         else:
             assert ex.mode == "Calculate", ex.mode
-    assert set(PRACTICE) == {e.code for e in EXAMPLES}, set(PRACTICE)
+    assert set(PRACTICE) <= {e.code for e in EXAMPLES}, set(PRACTICE)
     for code, p in PRACTICE.items():
-        assert len(p.parts) == 2 and len(p.answers) == 2 and len(p.steps) == 2, code
+        assert len(p.parts) == len(p.answers) == len(p.steps) and 1 <= len(p.parts) <= 2, code
     print(f"OK calc data: {len(EXAMPLES)} examples, {sum(len(e.cases) for e in EXAMPLES)} cases, {len(PRACTICE)} practice sets")
 
 

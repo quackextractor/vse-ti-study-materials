@@ -122,13 +122,13 @@ Page numbers below are a target; the build derives the real numbers from the TOC
 
 | Page | Content |
 |---|---|
-| 1 | Cover: title, subtitle, calculator name, date, “8 témat: řešené příklady + cvičení k vyzkoušení hned po tématu” |
-| 2 | Dotted TOC, 30 entries, clickable |
+| 1 | Cover: title, subtitle, calculator name, date, “9 témat: řešené příklady + cvičení k vyzkoušení hned po tématu” |
+| 2 | Dotted TOC, 32 entries, clickable |
 | 3 | “Jak číst tento průvodce”: photo with key groups, legend, screen legend, Base-N warning |
-| 4–21 | 18 case pages (one page per case) and, after each family's last case and Chytáky, a compact “Zkus sám” block with 2 exercises and their solutions/key paths |
-| 22 | Řešení cvičení (8 groups) + Tahák: key map, Base-N, two's complement, log, factorial, AND/OR/XOR |
+| 4–22 | 19 case pages (one page per case) and, after each family's last case and Chytáky, a compact “Zkus sám” block with 2 exercises and their solutions/key paths |
+| 23 | Řešení cvičení (8 groups) + Tahák: key map, Base-N, two's complement, log, factorial, AND/OR/XOR |
 
-Families, in this order; each ends with two practice exercises on the same topic:
+Families 1–8 end with two practice exercises on the same topic; family 9 adds the decimal-fraction method without a practice block.
 
 1. **Převody mezi soustavami** – 14→bin, 3F9→dec, 7254→dec, 101101011→oct/hex; practice `2A7₁₆`, `100101₂`.
 2. **Aritmetika v Base-N** – 1101+1011, 101101+111011; practice `1101+1001`, `2A+3F`.
@@ -217,7 +217,7 @@ class Example:
     source: str             # "1a PRE_READ s. 3"
 ```
 
-`EXAMPLES: tuple[Example, ...]` has exactly 8 entries in the order of §4.1; each has 1–4 cases (18 total) and the first is the primary. `EXERCISES` has exactly 3 entries, each with `prompt`, `parts`, `answer_steps`, `answers`. The figure script renders only `cases[0]` on the photo and screen; later cases get only keycaps and a result cell, to keep the page readable.
+`EXAMPLES: tuple[Example, ...]` has exactly 9 entries in the order of §4.1; each has 1–4 cases (19 total) and the first is the primary. `EXERCISES` has exactly 3 entries, each with `prompt`, `parts`, `answer_steps`, `answers`. The figure script renders only `cases[0]` on the photo and screen; later cases get only keycaps and a result cell, to keep the page readable.
 
 `THEORY_TOC: tuple[tuple[str, str, tuple[str, ...]], ...]` is exactly six `(guide_code, topic_title, five_section_titles)` entries, in order 1a…3b. `TOC_PDF1` is the 34-entry list: 18 cases + 8 family headings + part/answers/tahák entries, as emitted by the build. Both are data, not parsed from markdown at build time.
 

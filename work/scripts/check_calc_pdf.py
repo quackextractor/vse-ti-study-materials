@@ -56,8 +56,8 @@ def check_calc():
         if xref in seen:
             problems.append(f"page {i+1}: screen xref {xref} already used on page {seen[xref]}")
         seen[xref] = i + 1
-    if len(seen) != 18:
-        problems.append(f"expected 18 case pages, found {len(seen)}")
+    if len(seen) != 19:
+        problems.append(f"expected 19 case pages, found {len(seen)}")
     bad = glyphs(doc)
     if bad:
         problems.append(f"forbidden glyphs: {bad}")

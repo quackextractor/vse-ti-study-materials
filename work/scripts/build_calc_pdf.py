@@ -145,6 +145,7 @@ HOWTO = {
     "6": "spočítat adresu prvku. Adresa = báze + index·velikost. U 2D pole row-major: báze + (řádek·počet sloupců + sloupec)·velikost.",
     "7": "určit průnik množin. Množinu ulož jako bitové číslo; průnik je bitový AND, sjednocení OR.",
     "8": "z počtu uzlů n určit výšku h a počet listů. Pro dokonale vyvážený strom platí n = 2^(h+1) − 1, listy = 2^h, h = log2(n+1) − 1.",
+    "9": "převést desetinný zlomek na binární. Base-N pracuje jen s celými čísly: vynásob zlomek 2^n, převeď celek a posuň binární čárku o n míst doleva.",
 }
 
 
@@ -212,7 +213,7 @@ def build():
     story.append(Paragraph("Ukážeme si přesné klávesy, pořadí a to, co uvidíš na displeji. "
                            "Co jde zmáčknout, to nepočítej z hlavy.", styles["body"]))
     story.append(Spacer(1, 6 * mm))
-    story.append(Paragraph("8 témat: řešené příklady + cvičení k vyzkoušení hned po tématu", styles["small"]))
+    story.append(Paragraph("9 témat: řešené příklady; u osmi z nich i cvičení k vyzkoušení", styles["small"]))
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph("30. 11. 2026 · Moodle TI + manuál Casio fx-570/991EX", styles["cap"]))
     story.append(PageBreak())
@@ -346,6 +347,7 @@ def build():
         ("Převod soustavy", "MENU 3 → HEX/DEC/BIN/OCT → zadej → ="),
         ("Hex A–F", "(−) A · °' \" B · x^-1 C · sin D · cos E · tan F"),
         ("Dvojkový doplněk", "32 bitů; −19 → FFFFFFED, dolní bajt ED"),
+        ("Desetinný zlomek", "Base-N jen celá čísla: zlomek ×2^n, převeď celek, posuň čárku o n míst"),
         ("Mocnina", "x□ (např. 3 x□ 40 =)"),
         ("Faktoriál", "SHIFT + x^-1 (x!)"),
         ("log o základu", "log(a,b): log, základ, SHIFT+), číslo, )"),
