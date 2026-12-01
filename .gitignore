@@ -1,0 +1,35 @@
+# Generated and local-only material
+moodle/
+PythonProject/
+work/render/
+work/review-render/
+work/recover/
+work/calc-fig/
+work/backup/
+work/baseline/
+work/tmp/
+work/tmp_txt/
+work/txt/
+work/source-text/
+work/_r3text/
+work/manual-*.png
+work/manual-fx991.txt
+work/calc-grid.png
+work/calc-keys.png
+work/calc-crop.png
+work/review_tmp_*
+work/scripts/_*.py
+work/scripts/tmp_check.py
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+work/figures/_*
+work/content/_*
+work/content/test.md
+work/out/test.pdf
+work/scripts/_*
+work/tmp_check.py
