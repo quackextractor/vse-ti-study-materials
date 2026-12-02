@@ -142,7 +142,7 @@ HOWTO = {
     "3": "zapsat záporné číslo jako 32bitový dvojkový doplněk. Kalkulačka v Base-N vždy pracuje s 32 bity; osmibitový bajt je posledních 8 bitů.",
     "4": "spočítat velkou mocninu nebo faktoriál. Mocnina je x□, faktoriál SHIFT + x^-1; displej přejde na vědecký zápis.",
     "5": "převést počet elementárních operací na čas. 1 µs = 1e-6 s; n² µs převedeš na dny dělením 86400×1e6.",
-    "6": "spočítat adresu prvku. Adresa = báze + index·velikost. U 2D pole row-major: báze + (řádek·počet sloupců + sloupec)·velikost.",
+    "6": "spočítat adresu prvku. Adresa = b + index·s; row-major b + (i·m + j)·s, column-major b + (j·r + i)·s. b = adresa A[0][0], i řádek, j sloupec, m počet sloupců, r počet řádků, s velikost prvku v bajtech (32bitový int = 4 B).",
     "7": "určit průnik množin. Množinu ulož jako bitové číslo; průnik je bitový AND, sjednocení OR.",
     "8": "z počtu uzlů n určit výšku h a počet listů. Pro dokonale vyvážený strom platí n = 2^(h+1) − 1, listy = 2^h, h = log2(n+1) − 1.",
     "9": "převést desetinný zlomek na binární. Base-N pracuje jen s celými čísly: vynásob zlomek 2^n, převeď celek a posuň binární čárku o n míst doleva.",
