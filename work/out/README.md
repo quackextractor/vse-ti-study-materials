@@ -11,9 +11,9 @@ jeden pracovní příklad na každý pojem a rychlokvíz s odpověďmi.
 | 2 | `03-2a-datove-struktury.pdf` | Datové struktury | 6 | 1 507 | ~8,0 min |
 | 2 | `04-2b-pole.pdf` | Pole a operace na něm | 6 | 1 472 | ~8,1 min |
 | 3 | `05-3a-logika.pdf` | Výroková logika | 6 | 1 874 | ~9,7 min |
-| 3 | `06-3b-stromy.pdf` | Stromy I | 6 | 1 666 | ~9,1 min |
+| 3 | `06-3b-stromy.pdf` | Stromy I | 7 | 1 722 | ~9,9 min |
 
-Celkem 36 stran a zhruba 54 minut čtení místo 455 stran a 212 minut zdrojů.
+Celkem 37 stran a zhruba 55 minut čtení místo 455 stran a 212 minut zdrojů.
 Obrázky jsou jen u věcí, které se špatně představují slovem: poziční váhy,
 kódy záporných čísel, tři pohledy na REAL, růst funkcí, paměť pole vs. seznamu, adresní
 aritmetika, kapacita dynamického pole, row/column-major, hradla, UDNF,
@@ -46,7 +46,7 @@ hodnotu a rozdíl vysvětluje.
 | Soubor | Co to je | Stran |
 |---|---|---|
 | `07-kalkulacka-cviceni.pdf` | 19 řešených případů na Casio fx-991EX, po každém tématu cvičení k vyzkoušení, odpovědi a tahák | 23 |
-| `08-teorie-vse.pdf` | všech šest teorií v jednom PDF, jednostránkový obsah s odkazy | 38 |
+| `08-teorie-vse.pdf` | všech šest teorií v jednom PDF, jednostránkový obsah s odkazy | 39 |
 
 Build:
 

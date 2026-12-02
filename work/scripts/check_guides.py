@@ -21,7 +21,7 @@ TARGETS = {
     "2a": {"words": 1450, "pages": 6, "figures": 2},
     "2b": {"words": 1450, "pages": 6, "figures": 3},
     "3a": {"words": 1856, "pages": 6, "figures": 1},
-    "3b": {"words": 1650, "pages": 7, "figures": 3},
+    "3b": {"words": 1722, "pages": 7, "figures": 5},
 }
 BAD = re.compile(r"[\u00b2\u00b3\u00b9\u2070-\u209f\u2080-\u208f\u02b0\u1d4f]")
 # printable area in points (A4 595.28 x 841.89, margins 18 mm / 17 mm)

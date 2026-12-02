@@ -593,13 +593,85 @@ digraph G {
     print("wrote 3b-3.png")
 
 
+# ---------------------------------------------------------------- 3b-4
+def _tnode(ax, x, y, label, color=BLUE, fill="#EAF2F9", r=0.048):
+    ax.add_patch(Circle((x, y), r, facecolor=fill, edgecolor=color, lw=1.4, zorder=3))
+    ax.text(x, y, label, ha="center", va="center", fontsize=9, zorder=4)
+
+
+def _tedge(ax, a, b):
+    ax.plot([a[0], b[0]], [a[1], b[1]], color="#5B6B7B", lw=1.2, zorder=1)
+
+
+def fig_3b_4():
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.2))
+    for ax in (ax1, ax2):
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+
+    pos = {
+        "4": (0.50, 0.80), "2": (0.27, 0.52), "6": (0.73, 0.52),
+        "1": (0.14, 0.24), "3": (0.40, 0.24), "5": (0.60, 0.24), "7": (0.86, 0.24),
+    }
+    for a, b in [("4", "2"), ("4", "6"), ("2", "1"), ("2", "3"), ("6", "5"), ("6", "7")]:
+        _tedge(ax1, pos[a], pos[b])
+    for k, (x, y) in pos.items():
+        hot = k in ("4", "2", "1")
+        _tnode(ax1, x, y, k, color=VERM if hot else BLUE,
+               fill="#FDF0E3" if hot else "#EAF2F9")
+    ax1.set_title("vyvážený: výška 2", fontsize=10, color=BLUE, pad=2)
+    ax1.text(0.5, 0.04, "hledání 1: 3 porovnání", ha="center", fontsize=8.5, color=INK)
+
+    for i, k in enumerate("1234567"):
+        y = 0.84 - i * 0.112
+        if i:
+            _tedge(ax2, (0.5, 0.84 - (i - 1) * 0.112), (0.5, y))
+        _tnode(ax2, 0.5, y, k, color=VERM, fill="#FDF0E3", r=0.042)
+    ax2.set_title("degenerovaný: výška 6", fontsize=10, color=VERM, pad=2)
+    ax2.text(0.5, 0.02, "hledání 1: 7 porovnání", ha="center", fontsize=8.5, color=INK)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.90, bottom=0.04, wspace=0.12)
+    save(fig, "3b-4.png")
+
+
+# ---------------------------------------------------------------- 3b-5
+def fig_3b_5():
+    fig, ax = plt.subplots(figsize=(7.2, 2.8))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+
+    def node(x, y, label, color, fill):
+        ax.scatter([x], [y], s=560, facecolors=fill, edgecolors=color,
+                   linewidths=1.4, zorder=3)
+        ax.text(x, y, label, ha="center", va="center", fontsize=9, zorder=4)
+
+    # before: 3 -> 2 -> 1 (left chain), heights differ by 2
+    bp = {"3": (0.30, 0.72), "2": (0.18, 0.44), "1": (0.06, 0.16)}
+    for a, b in [("3", "2"), ("2", "1")]:
+        _tedge(ax, bp[a], bp[b])
+    for k, (x, y) in bp.items():
+        node(x, y, k, VERM, "#FDF0E3")
+    ax.text(0.18, 0.92, "před: rozdíl výšek 2", ha="center", fontsize=9, color=VERM)
+
+    # after: 2 root, 1 left, 3 right (balanced)
+    ap = {"2": (0.72, 0.55), "1": (0.60, 0.25), "3": (0.84, 0.25)}
+    for a, b in [("2", "1"), ("2", "3")]:
+        _tedge(ax, ap[a], ap[b])
+    for k, (x, y) in ap.items():
+        node(x, y, k, GREEN, "#E6F4EC")
+    ax.text(0.72, 0.92, "po: rozdíl výšek 0", ha="center", fontsize=9, color=GREEN)
+
+    ax.add_patch(FancyArrowPatch((0.38, 0.48), (0.52, 0.48), arrowstyle="-|>",
+                                 mutation_scale=14, lw=1.5, color=GREY))
+    ax.text(0.45, 0.53, "rotace vpravo", ha="center", fontsize=8, color=GREY)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.98, bottom=0.02)
+    save(fig, "3b-5.png")
+
+
 def main():
     fig_1a_1(); fig_1a_2(); fig_1a_3(); fig_1a_4(); fig_1a_5()
     fig_1b_1(); fig_1b_2()
     fig_2a_1(); fig_2a_2()
     fig_2b_1(); fig_2b_2(); fig_2b_3()
     fig_3a_2(); fig_3a_3()
-    fig_3b_1(); fig_3b_2(); fig_3b_3()
+    fig_3b_1(); fig_3b_2(); fig_3b_3(); fig_3b_4(); fig_3b_5()
 
 
 if __name__ == "__main__":
