@@ -13,7 +13,7 @@ jeden pracovní příklad na každý pojem a rychlokvíz s odpověďmi.
 | 3 | `05-3a-logika.pdf` | Výroková logika | 6 | 1 537 | ~8,2 min |
 | 3 | `06-3b-stromy.pdf` | Stromy I | 6 | 1 634 | ~8,9 min |
 
-Celkem 36 stran a zhruba 52 minut čtení místo 455 stran a 212 minut zdrojů.
+Celkem 36 stran a zhruba 53 minut čtení místo 455 stran a 212 minut zdrojů.
 Obrázky jsou jen u věcí, které se špatně představují slovem: poziční váhy,
 kódy záporných čísel, tři pohledy na REAL, růst funkcí, paměť pole vs. seznamu, adresní
 aritmetika, kapacita dynamického pole, row/column-major, hradla, UDNF,
