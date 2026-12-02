@@ -236,7 +236,10 @@ def make_table(rows: list[list[str]], small=False) -> Table:
         widths = [FRAME_W * 0.07, FRAME_W * 0.07, FRAME_W * 0.07,
                   FRAME_W * 0.06, FRAME_W * 0.33, FRAME_W * 0.40]
     elif ncols == 3:
-        widths = [FRAME_W * 0.10, FRAME_W * 0.42, FRAME_W * 0.48]
+        if rows[0][0].strip().lower() == "krok":
+            widths = [FRAME_W * 0.10, FRAME_W * 0.42, FRAME_W * 0.48]
+        else:
+            widths = [FRAME_W / 3] * 3
     elif ncols > 4:
         widths = [FRAME_W * 0.34] + [FRAME_W * 0.66 / (ncols - 1)] * (ncols - 1)
     table = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT")
