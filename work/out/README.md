@@ -1,7 +1,7 @@
 # Studijní taháky TI
 
 Šest PDF pro tři dny přípravy, vždy dvě témata na den. Každý tahák je zkrácená
-verze přednáškových slidů a článku: místo desítek stran textu má 5–6 stran,
+verze přednáškových slidů a článku: místo desítek stran textu má 5–7 stran,
 jeden pracovní příklad na každý pojem a rychlokvíz s odpověďmi.
 
 | Den | Soubor | Téma | Stran | Slov | Čtení |
@@ -10,10 +10,10 @@ jeden pracovní příklad na každý pojem a rychlokvíz s odpověďmi.
 | 1 | `02-1b-algoritmy.pdf` | Algoritmy a výpočetní složitost | 6 | 1 709 | ~9,0 min |
 | 2 | `03-2a-datove-struktury.pdf` | Datové struktury | 6 | 1 507 | ~8,0 min |
 | 2 | `04-2b-pole.pdf` | Pole a operace na něm | 6 | 1 472 | ~8,1 min |
-| 3 | `05-3a-logika.pdf` | Výroková logika | 6 | 1 537 | ~8,2 min |
+| 3 | `05-3a-logika.pdf` | Výroková logika | 6 | 1 866 | ~9,5 min |
 | 3 | `06-3b-stromy.pdf` | Stromy I | 6 | 1 634 | ~8,9 min |
 
-Celkem 36 stran a zhruba 53 minut čtení místo 455 stran a 212 minut zdrojů.
+Celkem 36 stran a zhruba 54 minut čtení místo 455 stran a 212 minut zdrojů.
 Obrázky jsou jen u věcí, které se špatně představují slovem: poziční váhy,
 kódy záporných čísel, tři pohledy na REAL, růst funkcí, paměť pole vs. seznamu, adresní
 aritmetika, kapacita dynamického pole, row/column-major, hradla, UDNF,

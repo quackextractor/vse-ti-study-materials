@@ -121,6 +121,15 @@ def normalize_powers(text: str) -> str:
     return text
 
 
+def plain_powers(text: str) -> str:
+    """Code blocks are Preformatted: flatten Unicode super/subscripts to ASCII instead of markup."""
+    text = re.sub(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ]+",
+                  lambda m: m.group(0).translate(SUP), text)
+    text = re.sub(r"[₀₁₂₃₄₅₆₇₈₉₋ₙ]+",
+                  lambda m: m.group(0).translate(SUB), text)
+    return text
+
+
 def inline(text: str) -> str:
     """Escape XML and turn the small Markdown subset into ReportLab markup."""
     tokens: list[str] = []
@@ -223,6 +232,11 @@ def make_table(rows: list[list[str]], small=False) -> Table:
     if ncols == 5:
         widths = [FRAME_W * 0.10, FRAME_W * 0.10, FRAME_W * 0.08,
                   FRAME_W * 0.36, FRAME_W * 0.36]
+    elif ncols == 6:
+        widths = [FRAME_W * 0.07, FRAME_W * 0.07, FRAME_W * 0.07,
+                  FRAME_W * 0.06, FRAME_W * 0.33, FRAME_W * 0.40]
+    elif ncols == 3:
+        widths = [FRAME_W * 0.10, FRAME_W * 0.42, FRAME_W * 0.48]
     elif ncols > 4:
         widths = [FRAME_W * 0.34] + [FRAME_W * 0.66 / (ncols - 1)] * (ncols - 1)
     table = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT")
@@ -453,7 +467,7 @@ def build_one(path: Path) -> Path:
             continue
         if kind == "h2":
             in_sources = False
-            if value.strip() == "Odpovědi" and code != "1a":
+            if value.strip() == "Odpovědi" and code not in ("1a", "3a"):
                 story.append(PageBreak())
             else:
                 story.append(CondPageBreak(42 * mm))
@@ -487,7 +501,7 @@ def build_one(path: Path) -> Path:
             story.append(Callout(Paragraph(inline(value), CALLOUT_STYLE)))
             story.append(Spacer(1, 2 * mm))
         elif kind == "code":
-            story.append(Preformatted(value, CODE))
+            story.append(Preformatted(plain_powers(value), CODE))
         elif kind == "rule":
             story.append(Spacer(1, 1 * mm))
             story.append(Rule())

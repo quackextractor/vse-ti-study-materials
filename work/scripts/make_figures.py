@@ -398,7 +398,6 @@ def _gate_or(ax, x, y, s=1.0, color=GREEN, xor=False):
 def fig_3a_2():
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
     ax.set_xlim(0, 7.2); ax.set_ylim(0, 3.4); ax.axis("off")
-    ax.text(0.2, 3.15, "hradla", fontsize=9, color=GREY)
     _gate_and(ax, 0.35, 2.35, 0.9, BLUE)
     ax.text(0.75, 2.15, "AND", fontsize=7.5, ha="center", color=BLUE)
     _gate_or(ax, 2.0, 2.35, 0.9, GREEN)
@@ -411,7 +410,6 @@ def fig_3a_2():
     ax.text(5.95, 2.15, "NOT", fontsize=7.5, ha="center", color=ORANGE)
 
     # half adder: the pair x, y feeds XOR (sum) and AND (carry)
-    ax.text(0.2, 1.85, "polosčítačka", fontsize=9, color=GREY)
     box(ax, 1.9, 1.05, 1.0, 0.42, "XOR", fc="white", ec=PURPLE, fs=9)
     box(ax, 1.9, 0.4, 1.0, 0.42, "AND", fc="white", ec=VERM, fs=9)
     for y in (1.38, 1.18):
