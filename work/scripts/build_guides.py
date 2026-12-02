@@ -470,7 +470,7 @@ def build_one(path: Path) -> Path:
             continue
         if kind == "h2":
             in_sources = False
-            if value.strip() == "Odpovědi" and code not in ("1a", "3a"):
+            if value.strip() == "Odpovědi" and code not in ("1a", "3a", "3b"):
                 story.append(PageBreak())
             else:
                 story.append(CondPageBreak(42 * mm))
