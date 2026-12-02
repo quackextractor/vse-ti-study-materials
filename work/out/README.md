@@ -10,7 +10,7 @@ jeden pracovní příklad na každý pojem a rychlokvíz s odpověďmi.
 | 1 | `02-1b-algoritmy.pdf` | Algoritmy a výpočetní složitost | 6 | 1 709 | ~9,0 min |
 | 2 | `03-2a-datove-struktury.pdf` | Datové struktury | 6 | 1 507 | ~8,0 min |
 | 2 | `04-2b-pole.pdf` | Pole a operace na něm | 6 | 1 472 | ~8,1 min |
-| 3 | `05-3a-logika.pdf` | Výroková logika | 6 | 1 881 | ~9,7 min |
+| 3 | `05-3a-logika.pdf` | Výroková logika | 6 | 1 874 | ~9,7 min |
 | 3 | `06-3b-stromy.pdf` | Stromy I | 6 | 1 634 | ~8,9 min |
 
 Celkem 36 stran a zhruba 54 minut čtení místo 455 stran a 212 minut zdrojů.
