@@ -70,7 +70,12 @@ def check_calc():
 def check_merged():
     doc = pymupdf.open(OUT / "08-teorie-vse.pdf")
     problems = []
-    text = doc[1].get_text() + doc[2].get_text()
+    text = "".join(doc[i].get_text() for i in range(doc.page_count))
+    # TOC pages: every page before the first guide (guides carry "PDF s." from page 3)
+    toc_pages = 0
+    for i in range(doc.page_count):
+        if "Obsah s odkazy" in doc[i].get_text():
+            toc_pages = i
     for code, title, sections in D.THEORY_TOC:
         if f"{code} · {title}" not in text:
             problems.append(f"missing TOC topic {code}")
@@ -78,7 +83,7 @@ def check_merged():
             if sec not in text:
                 problems.append(f"missing TOC section {sec}")
     # each guide page has a PDF stamp
-    for i in range(2, doc.page_count):
+    for i in range(toc_pages + 1, doc.page_count):
         if f"PDF s. {i+1}" not in doc[i].get_text():
             problems.append(f"page {i+1}: missing PDF stamp")
             break

@@ -516,6 +516,30 @@ THEORY_TOC: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         "Co je strom", "Binární strom a jeho uložení", "Procházení stromu",
         "Binární vyhledávací strom (BST)", "Vyvážené stromy",
         "Kde se stromy používají")),
+    ("4a", "Halda a Huffmanovo kódování", (
+        "Binární halda", "Operace na haldě", "Halda v Pythonu",
+        "Huffmanovo kódování", "Stavba Huffmanova stromu",
+        "Dekódování a složitost")),
+    ("4b", "Gramatiky a parsovací stromy", (
+        "Gramatika a derivace", "Levá a pravá derivace", "Strom derivace",
+        "Nejednoznačnost a prioritní pravidla", "Bezkontextové gramatiky",
+        "Abstraktní syntaktický strom")),
+    ("5a", "Grafy", (
+        "Co je graf", "Stupeň vrcholu a cesty", "Reprezentace grafu",
+        "Prohledávání do šířky a do hloubky", "Nejkratší cesty",
+        "Minimální kostra", "Kdy je lepší matice a kdy seznam")),
+    ("5b", "Modulární aritmetika a RSA", (
+        "Modulární aritmetika", "Inverzní prvek a rozšířený Eukleidův algoritmus",
+        "Malá Fermatova věta", "RSA", "RSA v praxi",
+        "Diskrétní logaritmus a Diffie-Hellman")),
+    ("6a", "Konečné automaty", (
+        "Konečný automat", "Přijímající automat", "Mealyho a Mooreův automat",
+        "Aho-Corasick: trie", "Zpětné hrany", "Vyhledávání v textu",
+        "Složitost")),
+    ("6b", "Třídy složitosti", (
+        "Rozhodovací a optimalizační úloha", "Třída P", "Třída NP a certifikát",
+        "Převoditelnost a NP-těžkost", "NP-úplnost",
+        "Příklady a strategie u zkoušky")),
 )
 
 PRACTICE = {

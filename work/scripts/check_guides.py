@@ -22,6 +22,12 @@ TARGETS = {
     "2b": {"words": 1450, "pages": 6, "figures": 3},
     "3a": {"words": 1856, "pages": 6, "figures": 1},
     "3b": {"words": 1722, "pages": 7, "figures": 5},
+    "4a": {"words": 1850, "pages": 7, "figures": 2},
+    "4b": {"words": 1800, "pages": 7, "figures": 2},
+    "5a": {"words": 2000, "pages": 8, "figures": 4},
+    "5b": {"words": 1800, "pages": 7, "figures": 2},
+    "6a": {"words": 1900, "pages": 8, "figures": 2},
+    "6b": {"words": 1700, "pages": 7, "figures": 3},
 }
 BAD = re.compile(r"[\u00b2\u00b3\u00b9\u2070-\u209f\u2080-\u208f\u02b0\u1d4f]")
 # printable area in points (A4 595.28 x 841.89, margins 18 mm / 17 mm)
@@ -43,6 +49,12 @@ FILES = {
     "2b": "04-2b-pole.pdf",
     "3a": "05-3a-logika.pdf",
     "3b": "06-3b-stromy.pdf",
+    "4a": "09-4a-halda-huffman.pdf",
+    "4b": "10-4b-parsovaci-stromy.pdf",
+    "5a": "11-5a-grafy.pdf",
+    "5b": "12-5b-modularni.pdf",
+    "6a": "13-6a-automaty.pdf",
+    "6b": "14-6b-tridy-slozitosti.pdf",
 }
 
 

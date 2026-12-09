@@ -42,6 +42,21 @@ CONTENT = WORK / "content"
 FIGURES = WORK / "figures"
 OUT = WORK / "out"
 
+PRETTY = {
+    "1a": "01-1a-cisla.pdf",
+    "1b": "02-1b-algoritmy.pdf",
+    "2a": "03-2a-datove-struktury.pdf",
+    "2b": "04-2b-pole.pdf",
+    "3a": "05-3a-logika.pdf",
+    "3b": "06-3b-stromy.pdf",
+    "4a": "09-4a-halda-huffman.pdf",
+    "4b": "10-4b-parsovaci-stromy.pdf",
+    "5a": "11-5a-grafy.pdf",
+    "5b": "12-5b-modularni.pdf",
+    "6a": "13-6a-automaty.pdf",
+    "6b": "14-6b-tridy-slozitosti.pdf",
+}
+
 INK = colors.HexColor("#1B2A3A")
 NAVY = colors.HexColor("#1F3A5F")
 ACCENT = colors.HexColor("#C2410C")
@@ -535,7 +550,7 @@ def build_one(path: Path) -> Path:
                 Paragraph(f"<b>Obr. {fig_no}.</b> {inline(caption)}", CAPTION),
             ]))
 
-    out = OUT / f"{code}.pdf"
+    out = OUT / PRETTY.get(code, f"{code}.pdf")
     doc = GuideDoc(str(out), meta)
     doc._guide_source = meta.get("source", "")
     old_canvas = NumberedCanvas
@@ -548,6 +563,9 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     paths = sorted(CONTENT.glob("*.md"))
     paths = [p for p in paths if not p.name.startswith("_")]
+    if len(sys.argv) > 1:
+        wanted = set(sys.argv[1:])
+        paths = [p for p in paths if p.stem[:2] in wanted]
     if not paths:
         print("no content files")
         return 1

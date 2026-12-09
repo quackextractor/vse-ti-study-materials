@@ -24,7 +24,10 @@ for name, path in (("DejaVu", FONT), ("DejaVu-Bold", FONTB)):
 
 GUIDES = [("1a", "01-1a-cisla.pdf"), ("1b", "02-1b-algoritmy.pdf"),
           ("2a", "03-2a-datove-struktury.pdf"), ("2b", "04-2b-pole.pdf"),
-          ("3a", "05-3a-logika.pdf"), ("3b", "06-3b-stromy.pdf")]
+          ("3a", "05-3a-logika.pdf"), ("3b", "06-3b-stromy.pdf"),
+          ("4a", "09-4a-halda-huffman.pdf"), ("4b", "10-4b-parsovaci-stromy.pdf"),
+          ("5a", "11-5a-grafy.pdf"), ("5b", "12-5b-modularni.pdf"),
+          ("6a", "13-6a-automaty.pdf"), ("6b", "14-6b-tridy-slozitosti.pdf")]
 INK = colors.HexColor("#1f2937")
 MUTED = colors.HexColor("#4b5563")
 
@@ -37,7 +40,7 @@ def section_page(pdf, heading):
                 for span in line.get("spans", []):
                     if span["size"] >= 11.5 and "Bold" in span["font"] and heading.lower() == span["text"].strip().lower():
                         return i + 1
-    return 1
+    raise ValueError(f"heading not found in {Path(pdf).name}: {heading!r}")
 
 
 def toc_pdf(entries, path):
@@ -51,37 +54,42 @@ def toc_pdf(entries, path):
     t1 = ParagraphStyle("t1", fontName="DejaVu", fontSize=9, leading=11.6, textColor=INK)
     pnum = ParagraphStyle("p", fontName="DejaVu", fontSize=9, leading=11.6, alignment=2)
     rows = []
+    topic_rows = []
     from reportlab.pdfbase.pdfmetrics import stringWidth
     for level, text, page in entries:
         fname = "DejaVu-Bold" if level == 0 else "DejaVu"
         fsize = 10 if level == 0 else 9
         indent = 4 * level * 2.1
-        avail = 164 * mm - indent - stringWidth(text, fname, fsize) - 2 * mm
-        dotw = stringWidth(".", "DejaVu", fsize)
-        dots = "." * max(2, int(avail / dotw))
-        label = ("&nbsp;" * (4 * level)) + text + " <font color='#9ca3af'>" + dots + "</font>"
+        if level == 0:
+            label = text
+            topic_rows.append(len(rows))
+        else:
+            avail = 150 * mm - indent - stringWidth(text, fname, fsize) - 3 * mm
+            dotw = stringWidth(".", "DejaVu", fsize)
+            dots = "." * max(2, int(avail / dotw))
+            label = ("&nbsp;" * (4 * level)) + text + " <font color='#9ca3af'>" + dots + "</font>"
         rows.append([Paragraph(label, t0 if level == 0 else t1),
                      Paragraph(str(page), pnum)])
-    story = [Paragraph("Teorie TI – všech 6 témat", h), Spacer(1, 2 * mm),
+    story = [Paragraph("Teorie TI – všech 12 témat", h), Spacer(1, 2 * mm),
              Paragraph("Obsah s odkazy. Čísla stran jsou strany tohoto sloučeného PDF.", sst),
              Spacer(1, 1.5 * mm)]
-    t = Table(rows, colWidths=[166 * mm, 8 * mm], repeatRows=0)
-    t.setStyle(TableStyle([
+    t = Table(rows, colWidths=[160 * mm, 14 * mm], repeatRows=0)
+    style = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
         ("TOPPADDING", (0, 0), (-1, -1), 2.2),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 2.2),
-    ]))
+    ]
+    from reportlab.lib.colors import HexColor
+    for r in topic_rows:
+        style.append(("LINEBELOW", (0, r), (-1, r), 0.4, HexColor("#d1d5db")))
+    t.setStyle(TableStyle(style))
     story.append(t)
     doc.build(story)
 
 
-def main():
-    TMP.mkdir(exist_ok=True)
-    guides = [(code, OUT / name) for code, name in GUIDES]
-    pages = {code: len(pymupdf.open(pdf)) for code, pdf in guides}
-    flat = 1 + 1 + 1  # 1-based: cover + 1 TOC page
+def build_entries(guides, pages, flat):
     entries = []
     cursor = flat
     for code, pdf in guides:
@@ -92,31 +100,58 @@ def main():
             rel = section_page(pdf, sec)
             entries.append((1, sec, cursor + rel - 1))
         cursor += pages[code]
+    return entries
+
+
+def main():
+    TMP.mkdir(exist_ok=True)
+    guides = [(code, OUT / name) for code, name in GUIDES]
+    missing = [pdf.name for _, pdf in guides if not pdf.exists()]
+    if missing:
+        raise SystemExit("missing guide PDFs: " + ", ".join(missing))
+    pages = {code: len(pymupdf.open(pdf)) for code, pdf in guides}
+    toc_pages = 1
+    for _ in range(5):
+        flat = 1 + toc_pages + 1  # 1-based: cover + TOC pages
+        entries = build_entries(guides, pages, flat)
+        toc = TMP / "theory-toc.pdf"
+        toc_pdf(entries, toc)
+        found = len(pymupdf.open(toc))
+        if found == toc_pages:
+            break
+        toc_pages = found
+    else:
+        raise SystemExit("TOC page count did not settle")
 
     # cover
+    total_pages = 1 + toc_pages + sum(pages.values())
+    images = 0
+    for _, pdf in guides:
+        g = pymupdf.open(pdf)
+        images += sum(len(p.get_images(full=True)) for p in g)
+        g.close()
+    titles = " · ".join(t[1] for t in D.THEORY_TOC)
     cover = OUT / "08-teorie-vse-cover.pdf"
     doc = SimpleDocTemplate(str(cover), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
                             topMargin=40 * mm, bottomMargin=18 * mm)
     story = [Paragraph("Teorie TI", ParagraphStyle("c", fontName="DejaVu-Bold", fontSize=34,
                                                    leading=40, textColor=INK)),
              Spacer(1, 6 * mm),
-             Paragraph("Všech 6 témat v jednom PDF", ParagraphStyle("c2", fontName="DejaVu",
+             Paragraph("Všech 12 témat v jednom PDF", ParagraphStyle("c2", fontName="DejaVu",
                                                                    fontSize=16, textColor=MUTED)),
              Spacer(1, 10 * mm),
-             Paragraph("Čísla a numerické datové typy · Algoritmy a výpočetní složitost · "
-                       "Datové struktury · Pole a operace na něm · Výroková logika · Stromy I",
-                       ParagraphStyle("c3", fontName="DejaVu", fontSize=10, leading=15)),
+             Paragraph(titles, ParagraphStyle("c3", fontName="DejaVu", fontSize=9.4, leading=14)),
              Spacer(1, 8 * mm),
-             Paragraph("37 stran včetně obsahu · 15 obrázků · 6 taháků · 30. 11. 2026",
+             Paragraph(f"{total_pages} stran včetně obsahu · {images} obrázků · 12 taháků · 9. 12. 2026",
                        ParagraphStyle("c5", fontName="DejaVu-Bold", fontSize=9, textColor=INK)),
              Spacer(1, 12 * mm),
-             Paragraph("Obsah je na následující straně. Původní taháky zůstávají beze změny, "
+             Paragraph("Obsah je na následujících stranách. Původní taháky zůstávají beze změny, "
                        "jen je přidán otisk strany v celku.", ParagraphStyle("c4", fontName="DejaVu",
                                                                            fontSize=9, textColor=MUTED))]
     doc.build(story)
 
-    toc = TMP / "theory-toc.pdf"
-    toc_pdf(entries, toc)
+    if len(pymupdf.open(toc)) != toc_pages:
+        raise SystemExit("cover build changed TOC? re-run")
 
     # merge
     writer = PdfWriter()
@@ -128,23 +163,11 @@ def main():
 
     # outline + clickable TOC lines
     doc = pymupdf.open(merged)
-    drag = 2  # cover + toc
-    outline = [[1, "Teorie TI", 1]]
-    for code, pdf in guides:
-        title = next(t[1] for t in D.THEORY_TOC if t[0] == code)
-        base = next(i + 1 for i, p in enumerate(doc) if False) if False else None
-        # compute absolute first page by cumulative sizes
-        pass
-    # simpler: derive absolute pages from entries (already absolute)
-    for level, text, page in entries:
-        outline.append([level + 2 if level else 1, text, page])
-    # de-duplicate top-level guides: keep flat outline
     outline = [[1, "Teorie TI", 1]] + [[1 if lvl == 0 else 2, text, page]
                                        for lvl, text, page in entries]
     doc.set_toc(outline)
-    # links on TOC page: search each section title, link to entry page
     for level, text, page in entries:
-        for ti in (1, 2):
+        for ti in range(1, 1 + toc_pages):
             if ti >= len(doc):
                 continue
             hits = doc[ti].search_for(text)
@@ -162,7 +185,8 @@ def main():
     doc.save(tmp, garbage=3)
     doc.close()
     tmp.replace(merged)
-    print(f"OK {merged.name}: {len(pymupdf.open(merged))} pages, {len(entries)} TOC entries")
+    print(f"OK {merged.name}: {len(pymupdf.open(merged))} pages, {toc_pages} TOC page(s), "
+          f"{len(entries)} TOC entries")
 
 
 if __name__ == "__main__":

@@ -35,6 +35,7 @@ PURPLE = "#CC79A7"
 SKY = "#56B4E9"
 GREY = "#8A97A5"
 INK = "#1B2A3A"
+MUTED = "#4B5563"
 
 
 def save(fig, name, balance=False):
@@ -665,6 +666,413 @@ def fig_3b_5():
     save(fig, "3b-5.png")
 
 
+# ---------------------------------------------------------------- 4a-1
+def fig_4a_1():
+    fig, ax = plt.subplots(figsize=(7.2, 3.0))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    vals = [50, 30, 40, 10, 20, 35]
+    pos = {0: (0.50, 0.78), 1: (0.27, 0.55), 2: (0.73, 0.55),
+           3: (0.14, 0.30), 4: (0.40, 0.30), 5: (0.62, 0.30)}
+    for i in (1, 2):
+        _tedge(ax, pos[(i - 1) // 2], pos[i])
+    for i in (3, 4, 5):
+        _tedge(ax, pos[(i - 1) // 2], pos[i])
+    for i, (x, y) in pos.items():
+        hot = i in (1, 2)
+        _tnode(ax, x, y, str(vals[i]), color=VERM if hot else BLUE,
+               fill="#FDF0E3" if hot else "#EAF2F9", r=0.055)
+        ax.text(x + 0.075, y + 0.045, f"i={i}", fontsize=7.5, color=GREY)
+    for i, v in enumerate(vals):
+        x = 0.14 + i * 0.12
+        ax.add_patch(Rectangle((x, 0.04), 0.10, 0.11, fc="white", ec=GREY, lw=1))
+        ax.text(x + 0.05, 0.095, str(v), ha="center", va="center", fontsize=9)
+        ax.text(x + 0.05, 0.165, str(i), ha="center", fontsize=7.5, color=GREY)
+    ax.text(0.50, 0.93, "halda v poli: rodič i, děti 2i+1 a 2i+2", ha="center",
+            fontsize=9.5, color=INK)
+    ax.text(0.86, 0.52, "50 ≥ 30, 40\n30 ≥ 10, 20", fontsize=8, color=MUTED, va="top")
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.98, bottom=0.02)
+    save(fig, "4a-1.png")
+
+
+# ---------------------------------------------------------------- 4a-2
+def fig_4a_2():
+    fig, ax = plt.subplots(figsize=(7.2, 3.1))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    p = {"11": (0.40, 0.87), "A5": (0.16, 0.58), "6": (0.52, 0.58),
+         "2": (0.38, 0.30), "4": (0.68, 0.30), "C1": (0.30, 0.06), "D1": (0.46, 0.06),
+         "B2": (0.62, 0.06), "R2": (0.80, 0.06)}
+    edges = [("11", "A5", "0"), ("11", "6", "1"), ("6", "2", "0"), ("6", "4", "1"),
+             ("2", "C1", "0"), ("2", "D1", "1"), ("4", "B2", "0"), ("4", "R2", "1")]
+    for a, b, bit in edges:
+        ax.plot([p[a][0], p[b][0]], [p[a][1], p[b][1]], color="#5B6B7B", lw=1.2)
+        ax.text((p[a][0] + p[b][0]) / 2 + 0.012, (p[a][1] + p[b][1]) / 2 + 0.012,
+                bit, fontsize=8, color=VERM)
+    for k, (x, y) in p.items():
+        leaf = k[-1].isdigit() and k not in ("6", "2", "4", "11")
+        _tnode(ax, x, y, k[:-1] if leaf else k, color=GREEN if leaf else BLUE,
+               fill="#E6F4EC" if leaf else "#EAF2F9", r=0.048)
+    for k, code in {"A": "0", "C": "100", "D": "101", "B": "110", "R": "111"}.items():
+        x = {"A": 0.16, "C": 0.30, "D": 0.46, "B": 0.62, "R": 0.80}[k]
+        ax.text(x, -0.03, code, ha="center", fontsize=8, color=MUTED)
+    ax.text(0.5, 0.97, "frekvence A 5, B 2, R 2, C 1, D 1 → 23 bitů", ha="center",
+            fontsize=9.5, color=INK)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.96, bottom=0.10)
+    save(fig, "4a-2.png")
+
+
+# ---------------------------------------------------------------- 4b-1
+def _op_tree(ax, root, left, right, title, color=BLUE):
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    pos = {"root": (0.5, 0.82), "L": (0.26, 0.48), "R": (0.74, 0.48),
+           "LL": (0.13, 0.15), "LR": (0.39, 0.15), "RL": (0.61, 0.15), "RR": (0.87, 0.15)}
+    for a, b in [("root", "L"), ("root", "R"), ("L", "LL"), ("L", "LR"),
+                 ("R", "RL"), ("R", "RR")]:
+        _tedge(ax, pos[a], pos[b])
+    labels = {"root": root, "L": left[0], "R": right[0],
+              "LL": left[1], "LR": left[2], "RL": right[1], "RR": right[2]}
+    for k, lab in labels.items():
+        leaf = k in ("LL", "LR", "RL", "RR")
+        _tnode(ax, *pos[k], lab, color=GREEN if leaf else color,
+               fill="#E6F4EC" if leaf else "#EAF2F9", r=0.052)
+    ax.text(0.5, 0.97, title, ha="center", fontsize=9.5, color=INK)
+
+
+def fig_4b_1():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 3.1))
+    _op_tree(a1, "*", ("+", "a", "a"), ("a", "a", "a"), "(a + a) * a")
+    _op_tree(a2, "+", ("a", "a", "a"), ("*", "a", "a"), "a + (a * a)")
+    fig.text(0.5, 0.02, "stejná věta, dva derivační stromy: priorita operátorů není v gramatice",
+             ha="center", fontsize=8, color=MUTED)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.92, bottom=0.10, wspace=0.05)
+    save(fig, "4b-1.png")
+
+
+# ---------------------------------------------------------------- 4b-2
+def fig_4b_2():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 3.0))
+    _op_tree(a1, "+", ("a", "a", "a"), ("*", "a", "a"), "derivační strom (E uzly)")
+    a2.set_xlim(0, 1); a2.set_ylim(0, 1); a2.axis("off")
+    pos = {"+": (0.5, 0.80), "a": (0.22, 0.42), "*": (0.72, 0.42),
+           "b": (0.60, 0.12), "c": (0.84, 0.12)}
+    for x, y in [("+", "a"), ("+", "*"), ("*", "b"), ("*", "c")]:
+        _tedge(a2, pos[x], pos[y])
+    for k, (x, y) in pos.items():
+        leaf = k in ("a", "b", "c")
+        _tnode(a2, x, y, k, color=GREEN if leaf else PURPLE,
+               fill="#E6F4EC" if leaf else "#F7E9F1", r=0.052)
+    a2.text(0.5, 0.97, "AST: jen operátory a operandy", ha="center", fontsize=9.5,
+            color=INK)
+    a1.text(0.5, -0.02, "závorky a pomocné symboly zmizí", ha="center", fontsize=8,
+            color=MUTED)
+    a2.text(0.5, -0.02, "tvar nezávisí na konkrétní gramatice", ha="center", fontsize=8,
+            color=MUTED)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.92, bottom=0.10, wspace=0.05)
+    save(fig, "4b-2.png")
+
+
+# ---------------------------------------------------------------- 5a-1
+def _graph_nodes(ax, pos, edges, directed=False, labels=None, color=BLUE, r=0.045):
+    for a, b in edges:
+        if directed:
+            arrow(ax, pos[a], pos[b], color="#5B6B7B", lw=1.2)
+        else:
+            _tedge(ax, pos[a], pos[b])
+    for k, (x, y) in pos.items():
+        _tnode(ax, x, y, labels.get(k, k) if labels else k, color=color,
+               fill="#EAF2F9", r=r)
+
+
+def fig_5a_1():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 3.0))
+    for ax in (a1, a2):
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    p = {"1": (0.50, 0.86), "2": (0.22, 0.58), "3": (0.78, 0.58),
+         "4": (0.50, 0.32), "5": (0.22, 0.08), "6": (0.78, 0.08)}
+    _graph_nodes(a1, p, [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4"),
+                         ("4", "5"), ("5", "6")])
+    a1.set_title("neorientovaný: stupeň vrcholu", fontsize=9.5, pad=2)
+    a1.text(0.5, -0.04, "deg(1)=2, deg(4)=3, deg(6)=1; součet 12 = 2·6",
+            ha="center", fontsize=8, color=MUTED)
+    p2 = {"1": (0.50, 0.86), "2": (0.24, 0.56), "3": (0.76, 0.56),
+          "4": (0.50, 0.30), "5": (0.24, 0.07)}
+    for a, b in [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4"), ("5", "4")]:
+        arrow(a2, p2[a], p2[b], color="#5B6B7B", lw=1.2)
+    for k, (x, y) in p2.items():
+        _tnode(a2, x, y, k, color=ORANGE, fill="#FDF3E3", r=0.045)
+    a2.set_title("orientovaný: vstupní a výstupní stupeň", fontsize=9.5, pad=2)
+    a2.text(0.5, -0.04, "deg+(4)=3, deg−(4)=0", ha="center", fontsize=8, color=MUTED)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.90, bottom=0.12, wspace=0.08)
+    save(fig, "5a-1.png")
+
+
+# ---------------------------------------------------------------- 5a-2
+def fig_5a_2():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 3.0),
+                                 gridspec_kw={"width_ratios": [1.25, 1]})
+    a1.set_xlim(0, 1); a1.set_ylim(0, 1); a1.axis("off")
+    g = [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4"), ("4", "5"), ("5", "6")]
+    labels = ["1", "2", "3", "4", "5", "6"]
+    a1.text(0.05, 0.95, "matice sousednosti", fontsize=9.5, color=INK)
+    for i, lab in enumerate(labels):
+        a1.text(0.30 + i * 0.105, 0.82, lab, ha="center", fontsize=7.5, color=GREY)
+        a1.text(0.14, 0.74 - i * 0.11, lab, ha="center", fontsize=7.5, color=GREY)
+    for i, u in enumerate(labels):
+        for j, v in enumerate(labels):
+            val = 1 if any({u, v} == {x, y} for x, y in g) else 0
+            x = 0.25 + j * 0.105; y = 0.74 - i * 0.11
+            a1.add_patch(Rectangle((x, y - 0.04), 0.10, 0.095, fc="white", ec="#CBD5E1", lw=0.8))
+            a1.text(x + 0.05, y, str(val), ha="center", va="center", fontsize=7.5,
+                    color=INK if val else GREY)
+    a1.text(0.5, 0.02, "paměť O(n²), test hrany O(1)", ha="center", fontsize=8, color=MUTED)
+    a2.set_xlim(0, 1); a2.set_ylim(0, 1); a2.axis("off")
+    a2.text(0.02, 0.95, "seznam sousedů", fontsize=9.5, color=INK)
+    adj = {"1": "2, 3", "2": "1, 4", "3": "1, 4", "4": "2, 3, 5", "5": "4, 6", "6": "5"}
+    for i, (k, v) in enumerate(adj.items()):
+        y = 0.82 - i * 0.12
+        a2.text(0.10, y, k, fontsize=9, color=BLUE, ha="center")
+        a2.text(0.20, y, "→  " + v, fontsize=9, color=INK)
+    a2.text(0.5, 0.02, "paměť O(n+m), test hrany O(deg)", ha="center", fontsize=8,
+            color=MUTED)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.92, bottom=0.10, wspace=0.10)
+    save(fig, "5a-2.png")
+
+
+# ---------------------------------------------------------------- 5a-3
+def fig_5a_3():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 3.0))
+    p = {"1": (0.50, 0.86), "2": (0.22, 0.60), "3": (0.78, 0.60),
+         "4": (0.50, 0.34), "5": (0.22, 0.08), "6": (0.78, 0.08)}
+    edges = [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4"), ("4", "5"), ("5", "6")]
+    for ax, title in ((a1, "BFS z 1: vrstvy"), (a2, "DFS z 1: pořadí")):
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+        _graph_nodes(ax, p, edges)
+        ax.set_title(title, fontsize=9.5, pad=2)
+    for k, (x, y) in p.items():
+        a1.text(x + 0.07, y + 0.03, {"1": "L0", "2": "L1", "3": "L1", "4": "L2",
+                                     "5": "L3", "6": "L4"}[k], fontsize=7.5, color=VERM)
+    a1.text(0.5, -0.04, "1 | 2 3 | 4 | 5 | 6", ha="center", fontsize=8.5, color=MUTED)
+    a2.text(0.5, -0.04, "1, 2, 4, 3, 5, 6", ha="center", fontsize=8.5, color=MUTED)
+    a1.text(0.5, 0.99, "fronta, O(n+m)", ha="center", fontsize=8, color=GREY)
+    a2.text(0.5, 0.99, "zásobník / rekurze, O(n+m)", ha="center", fontsize=8, color=GREY)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.90, bottom=0.12, wspace=0.08)
+    save(fig, "5a-3.png")
+
+
+# ---------------------------------------------------------------- 5a-4
+def fig_5a_4():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 3.2))
+    for ax in (a1, a2):
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    p = {"1": (0.50, 0.88), "2": (0.18, 0.60), "3": (0.82, 0.60),
+         "4": (0.50, 0.34), "5": (0.18, 0.08), "6": (0.82, 0.08)}
+    w = [("1", "2", 4), ("1", "3", 2), ("2", "3", 1), ("2", "4", 5),
+         ("3", "4", 8), ("3", "5", 10), ("4", "5", 2), ("4", "6", 6), ("5", "6", 3)]
+    for ax in (a1, a2):
+        for a, b, c in w:
+            _tedge(ax, p[a], p[b])
+            ax.text((p[a][0] + p[b][0]) / 2, (p[a][1] + p[b][1]) / 2 + 0.02, str(c),
+                    fontsize=7.5, color=GREY, ha="center")
+        for k, (x, y) in p.items():
+            _tnode(ax, x, y, k, color=BLUE, fill="#EAF2F9", r=0.045)
+    a1.set_title("Dijkstra z 1: vzdálenosti", fontsize=9.5, pad=2)
+    for k, d in {"1": 0, "2": 3, "3": 2, "4": 8, "5": 10, "6": 13}.items():
+        a1.text(p[k][0] - 0.02, p[k][1] - 0.09, f"d={d}", fontsize=7.5, color=VERM)
+    a1.text(0.5, -0.04, "d(6)=13 přes 3–2–4–5, ne přes 3–4", ha="center", fontsize=7.5,
+            color=MUTED)
+    a2.set_title("minimální kostra", fontsize=9.5, pad=2)
+    mst = {("2", "3"), ("1", "3"), ("4", "5"), ("5", "6"), ("2", "4")}
+    for a, b, c in w:
+        if (a, b) in mst or (b, a) in mst:
+            a2.plot([p[a][0], p[b][0]], [p[a][1], p[b][1]], color=GREEN, lw=3.2, zorder=2)
+    a2.text(0.5, -0.04, "hrany 1+2+2+3+5 = 13", ha="center", fontsize=7.5, color=MUTED)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.90, bottom=0.12, wspace=0.08)
+    save(fig, "5a-4.png")
+
+
+# ---------------------------------------------------------------- 5b-1
+def fig_5b_1():
+    fig, ax = plt.subplots(figsize=(7.2, 2.8))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    boxes = [(0.02, 0.55, 0.18, 0.26, "p = 11\nq = 13"),
+             (0.24, 0.55, 0.20, 0.26, "n = 143\nφ = 120"),
+             (0.48, 0.55, 0.18, 0.26, "e = 7\nd = 103"),
+             (0.70, 0.55, 0.28, 0.26, "c = m^e mod n\n25 = 38^7 mod 143")]
+    for x, y, w, h, t in boxes:
+        box(ax, x, y, w, h, t, fs=8.5)
+    for x in (0.20, 0.44, 0.66):
+        arrow(ax, (x, 0.68), (x + 0.04, 0.68), color=GREY)
+    ax.text(0.5, 0.92, "RSA: klíče a zašifrování", ha="center", fontsize=10, color=INK)
+    box(ax, 0.70, 0.16, 0.28, 0.22, "m = c^d mod n\n38 = 25^103 mod 143", fc="#E6F4EC",
+        ec=GREEN, fs=8.5)
+    arrow(ax, (0.84, 0.52), (0.84, 0.40), color=GREY)
+    ax.text(0.5, 0.24, "e·d ≡ 1 (mod φ)\n7·103 = 721 = 6·120 + 1", ha="center",
+            fontsize=8.5, color=MUTED)
+    ax.text(0.5, 0.05, "veřejné (n, e), soukromé (n, d); m musí být menší než n",
+            ha="center", fontsize=8, color=GREY)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.98, bottom=0.02)
+    save(fig, "5b-1.png")
+
+
+# ---------------------------------------------------------------- 5b-2
+def fig_5b_2():
+    fig, ax = plt.subplots(figsize=(7.2, 2.7))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    ax.text(0.02, 0.92, "rozšířený Eukleidův algoritmus pro 37 a 10", fontsize=9.5,
+            color=INK)
+    rows = [("37 = 3 · 10 + 7", "7 = 37 − 3 · 10"),
+            ("10 = 1 · 7 + 3", "3 = 10 − 1 · 7"),
+            ("7 = 2 · 3 + 1", "1 = 7 − 2 · 3")]
+    for i, (l, r) in enumerate(rows):
+        y = 0.74 - i * 0.17
+        ax.text(0.04, y, l, fontsize=9, color=INK)
+        ax.text(0.40, y, r, fontsize=9, color=MUTED)
+    ax.text(0.04, 0.20, "1 = 3·37 − 11·10", fontsize=9.5, color=VERM)
+    ax.text(0.04, 0.05, "10⁻¹ ≡ −11 ≡ 26 (mod 37), protože 10·26 = 260 = 7·37 + 1",
+            fontsize=8.8, color=INK)
+    ax.add_patch(FancyBboxPatch((0.55, 0.62), 0.40, 0.26, boxstyle="round,pad=0.02",
+                                fc="#EAF2F9", ec=BLUE, lw=1.1))
+    ax.text(0.75, 0.81, "nazpět dosazuj zbytek", fontsize=8.5, color=BLUE, ha="center")
+    ax.text(0.75, 0.69, "až k 1 = x·a + y·b", fontsize=8.5, color=BLUE, ha="center")
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.98, bottom=0.02)
+    save(fig, "5b-2.png")
+
+
+# ---------------------------------------------------------------- 6a-1
+def fig_6a_1():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 2.9),
+                                 gridspec_kw={"width_ratios": [1, 1]})
+    a1.set_xlim(0, 1); a1.set_ylim(0, 1); a1.axis("off")
+    q0, q1 = (0.32, 0.55), (0.72, 0.55)
+    a1.add_patch(Circle(q0, 0.10, fc="#E6F4EC", ec=GREEN, lw=1.6, zorder=3))
+    a1.add_patch(Circle(q0, 0.12, fc="none", ec=GREEN, lw=1.2, zorder=2))
+    a1.add_patch(Circle(q1, 0.10, fc="#EAF2F9", ec=BLUE, lw=1.6, zorder=3))
+    a1.text(*q0, "q0", ha="center", va="center", fontsize=10, zorder=4)
+    a1.text(*q1, "q1", ha="center", va="center", fontsize=10, zorder=4)
+    arrow(a1, (0.42, 0.63), (0.62, 0.63), color=VERM)
+    a1.text(0.52, 0.67, "1", fontsize=8.5, color=VERM, ha="center")
+    arrow(a1, (0.62, 0.47), (0.42, 0.47), color=BLUE)
+    a1.text(0.52, 0.41, "1", fontsize=8.5, color=BLUE, ha="center")
+    a1.add_patch(FancyArrowPatch((q0[0] - 0.02, q0[1] + 0.10), (q0[0] - 0.10, q0[1] + 0.10),
+                                 arrowstyle="-|>", mutation_scale=9, color=GREY,
+                                 connectionstyle="arc3,rad=-2.2"))
+    a1.text(0.12, 0.68, "0", fontsize=8.5, color=GREY)
+    a1.add_patch(FancyArrowPatch((q1[0] + 0.02, q1[1] + 0.10), (q1[0] + 0.10, q1[1] + 0.10),
+                                 arrowstyle="-|>", mutation_scale=9, color=GREY,
+                                 connectionstyle="arc3,rad=2.2"))
+    a1.text(0.84, 0.68, "0", fontsize=8.5, color=GREY)
+    a1.text(0.5, 0.95, "přijímá slova s sudým počtem 1", ha="center", fontsize=9.5)
+    a1.text(0.5, 0.10, "start q0, F = {q0}", ha="center", fontsize=8, color=MUTED)
+    a2.set_xlim(0, 1); a2.set_ylim(0, 1); a2.axis("off")
+    a2.text(0.5, 0.95, "Mealy vs. Moore", ha="center", fontsize=9.5)
+    box(a2, 0.05, 0.58, 0.38, 0.24, "Mealy\nλ: Q × X → Y", fs=8.5, ec=ORANGE)
+    box(a2, 0.55, 0.58, 0.38, 0.24, "Moore\nλ: Q → Y", fs=8.5, ec=PURPLE)
+    a2.text(0.5, 0.42, "výstup na hraně", ha="center", fontsize=8.5, color=ORANGE)
+    a2.text(0.5, 0.28, "výstup ve stavu", ha="center", fontsize=8.5, color=PURPLE)
+    a2.text(0.5, 0.10, "obojí je deterministické a konečné", ha="center", fontsize=8,
+            color=MUTED)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.92, bottom=0.06, wspace=0.10)
+    save(fig, "6a-1.png")
+
+
+# ---------------------------------------------------------------- 6a-2
+def fig_6a_2():
+    fig, ax = plt.subplots(figsize=(7.2, 3.1))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    p = {"0": (0.06, 0.50), "o": (0.24, 0.80), "n": (0.24, 0.20),
+         "on": (0.46, 0.80), "ni": (0.46, 0.20),
+         "ono": (0.66, 0.88), "oni": (0.68, 0.64), "nic": (0.68, 0.16)}
+    edges = [("0", "o"), ("0", "n"), ("o", "on"), ("on", "ono"),
+             ("on", "oni"), ("n", "ni"), ("ni", "nic")]
+    for a, b in edges:
+        arrow(ax, p[a], p[b], color="#5B6B7B", lw=1.3)
+    fail = [("on", "n"), ("ono", "o"), ("oni", "ni")]
+    for a, b in fail:
+        ax.add_patch(FancyArrowPatch(p[a], p[b], arrowstyle="-|>", mutation_scale=8,
+                                     color=VERM, lw=1.0, linestyle=(0, (3, 2)),
+                                     connectionstyle="arc3,rad=0.32"))
+        ax.text((p[a][0] + p[b][0]) / 2, (p[a][1] + p[b][1]) / 2 + 0.02, "fail",
+                fontsize=6.5, color=VERM, ha="center")
+    for k, (x, y) in p.items():
+        out = {"on": "{on}", "ono": "{ono}", "oni": "{oni}", "nic": "{nic}"}.get(k, "")
+        col = GREEN if out else BLUE
+        _tnode(ax, x, y, k, color=col, fill="#E6F4EC" if out else "#EAF2F9", r=0.055)
+        if out:
+            ax.text(x, y - 0.11, out, fontsize=7, color=GREEN, ha="center")
+    ax.text(0.5, 0.01, "plné hrany = trie, čárkované = zpětné (fail) hrany",
+            ha="center", fontsize=8, color=MUTED)
+    ax.text(0.5, 0.99, "K = {on, ono, oni, nic}", ha="center", fontsize=9.5, color=INK)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.94, bottom=0.06)
+    save(fig, "6a-2.png")
+
+
+# ---------------------------------------------------------------- 6b-1
+def fig_6b_1():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.4, 2.9))
+    for ax in (a1, a2):
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    p = {"1": (0.20, 0.78), "2": (0.80, 0.78), "3": (0.20, 0.22), "4": (0.80, 0.22)}
+    mst = {("1", "2"), ("2", "4"), ("4", "3"), ("3", "1")}
+    for a, b in [("1", "2"), ("2", "4"), ("4", "3"), ("3", "1"), ("1", "4")]:
+        (a1 if True else a1).plot([p[a][0], p[b][0]], [p[a][1], p[b][1]],
+                                  color=GREEN if (a, b) in mst or (b, a) in mst else "#CBD5E1",
+                                  lw=3.0 if (a, b) in mst or (b, a) in mst else 1.2,
+                                  zorder=2)
+    for k, (x, y) in p.items():
+        _tnode(a1, x, y, k, color=GREEN, fill="#E6F4EC")
+    a1.set_title("Euler: projdi každou hranu jednou", fontsize=9, pad=2)
+    a1.text(0.5, 0.03, "1–2–4–3–1–4, stupně sudé, O(m)", ha="center", fontsize=7.5,
+            color=MUTED)
+    q = {"1": (0.20, 0.78), "2": (0.80, 0.78), "3": (0.80, 0.22), "4": (0.20, 0.22)}
+    cyc = {("1", "2"), ("2", "3"), ("3", "4"), ("4", "1")}
+    for a, b in [("1", "2"), ("2", "3"), ("3", "4"), ("4", "1"), ("1", "3")]:
+        a2.plot([q[a][0], q[b][0]], [q[a][1], q[b][1]],
+                color=VERM if (a, b) in cyc or (b, a) in cyc else "#CBD5E1",
+                lw=3.0 if (a, b) in cyc or (b, a) in cyc else 1.2, zorder=2)
+    for k, (x, y) in q.items():
+        _tnode(a2, x, y, k, color=VERM, fill="#FDF0E3")
+    a2.set_title("Hamilton: projdi každý vrchol jednou", fontsize=9, pad=2)
+    a2.text(0.5, 0.03, "1–2–3–4, NP-úplná úloha", ha="center", fontsize=7.5, color=MUTED)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.88, bottom=0.12, wspace=0.10)
+    save(fig, "6b-1.png")
+
+
+# ---------------------------------------------------------------- 6b-2
+def fig_6b_2():
+    fig, ax = plt.subplots(figsize=(7.2, 3.3))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    ax.add_patch(Circle((0.52, 0.50), 0.42, fc="#EAF2F9", ec=BLUE, lw=1.6))
+    ax.text(0.90, 0.86, "NP", fontsize=12, color=BLUE, ha="center")
+    ax.add_patch(Circle((0.30, 0.35), 0.15, fc="#E6F4EC", ec=GREEN, lw=1.3))
+    ax.text(0.30, 0.35, "P", fontsize=11, color=GREEN, ha="center", va="center")
+    ax.add_patch(Circle((0.58, 0.55), 0.15, fc="#FDF0E3", ec=VERM, lw=1.3))
+    ax.text(0.58, 0.55, "NPC", fontsize=10, color=VERM, ha="center", va="center")
+    ax.add_patch(Circle((0.72, 0.40), 0.13, fc="none", ec=ORANGE, lw=1.4, linestyle=(0, (4, 2))))
+    ax.text(0.72, 0.24, "NPH", fontsize=9.5, color=ORANGE, ha="center")
+    ax.text(0.52, 0.95, "vztahy tříd (rozhodovací úlohy)", ha="center", fontsize=9.5)
+    ax.text(0.03, 0.06, "P ⊆ NP; NPC = NP ∩ NPH; NPH může obsahovat i optimalizační úlohy",
+            fontsize=7.8, color=MUTED)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.96, bottom=0.06)
+    save(fig, "6b-2.png")
+
+
+# ---------------------------------------------------------------- 6b-3
+def fig_6b_3():
+    fig, ax = plt.subplots(figsize=(7.2, 2.5))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    box(ax, 0.04, 0.52, 0.22, 0.24, "SAT\n(víme, že je NPC)", fs=9, ec=VERM)
+    box(ax, 0.62, 0.52, 0.30, 0.24, "U\n(chceme dokázat NPC)", fs=9, ec=BLUE)
+    arrow(ax, (0.27, 0.64), (0.61, 0.64), color=GREY, lw=1.6)
+    ax.text(0.44, 0.70, "polynomická redukce", ha="center", fontsize=8.5, color=GREY)
+    ax.text(0.44, 0.57, "SAT ≤ U", ha="center", fontsize=9, color=INK)
+    ax.text(0.5, 0.36, "a U ∈ NP (certifikát ověříme v polynomickém čase)", ha="center",
+            fontsize=8.5, color=INK)
+    ax.text(0.5, 0.18, "kdyby U ∈ P, pak i SAT ∈ P, tedy P = NP", ha="center",
+            fontsize=8.5, color=VERM)
+    ax.text(0.5, 0.94, "jak dokázat NP-úplnost", ha="center", fontsize=9.5)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.98, bottom=0.04)
+    save(fig, "6b-3.png")
+
+
 def main():
     fig_1a_1(); fig_1a_2(); fig_1a_3(); fig_1a_4(); fig_1a_5()
     fig_1b_1(); fig_1b_2()
@@ -672,6 +1080,12 @@ def main():
     fig_2b_1(); fig_2b_2(); fig_2b_3()
     fig_3a_2(); fig_3a_3()
     fig_3b_1(); fig_3b_2(); fig_3b_3(); fig_3b_4(); fig_3b_5()
+    fig_4a_1(); fig_4a_2()
+    fig_4b_1(); fig_4b_2()
+    fig_5a_1(); fig_5a_2(); fig_5a_3(); fig_5a_4()
+    fig_5b_1(); fig_5b_2()
+    fig_6a_1(); fig_6a_2()
+    fig_6b_1(); fig_6b_2(); fig_6b_3()
 
 
 if __name__ == "__main__":
