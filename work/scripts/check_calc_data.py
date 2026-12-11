@@ -24,7 +24,11 @@ GOLDEN = {
     "M = {0,1,8,11,12}, N = {1,2,11}": "MENU 3 x2 6 4 0 3 OPTN 3 2 0 5 4 eq log",
     "n = 15 uzlů": "MENU 1 log 2 SHIFT rparen 1 6 rparen sub 1 eq 2 xbox 3 eq",
     "2^31 uzlů": "MENU 1 2 xbox 3 1 eq",
-    "0,8125₁₀ → 0,1101₂": "MENU 1 0 dot 8 1 2 5 mul 1 6 eq MENU 3 1 3 eq log",
+    "0,8125₁₀ → 0,1101₂": "MENU 1 0 dot 8 1 2 5 mul 1 6 eq MENU 3 x2 1 3 eq log",
+    "Průměrná délka kódu": "MENU 1 0 dot 4 mul 1 add 0 dot 2 mul 2 add 0 dot 2 5 mul 3 add 0 dot 1 5 mul 3 eq",
+    "Entropie": "MENU 1 0 dot 4 mul log 2 SHIFT rparen 0 dot 4 rparen eq add 0 dot 2 mul log 2 SHIFT rparen 0 dot 2 rparen eq add 0 dot 2 5 mul log 2 SHIFT rparen 0 dot 2 5 rparen eq add 0 dot 1 5 mul log 2 SHIFT rparen 0 dot 1 5 rparen eq ans mul lparen minus 1 rparen eq",
+    "3^13 mod 7": "MENU 1 3 xbox 1 3 eq ans div 7 eq ans sub 2 2 7 7 6 0 eq ans mul 7 eq",
+    "2^10 mod 1000": "MENU 1 2 xbox 1 0 eq ans sub 1 0 0 0 mul 1 eq",
 }
 
 
@@ -55,16 +59,28 @@ def main() -> None:
     assert 2000 + (2 * 5 + 3) * 8 == 2104
     assert (1 + 4 + 128 + 1024 + 16384) & (4 + 128 + 512) == 132 == 0x0084
     assert 2**5 - 1 == 31 and 2**4 == 16
+    assert sum(p * length for p, length in zip((0.4, 0.2, 0.25, 0.15), (1, 2, 3, 3))) == 2
+    entropy = -sum(p * math.log2(p) for p in (0.4, 0.2, 0.25, 0.15))
+    assert abs(entropy - 1.903701696057348) < 1e-12
+    assert 3**13 == 1_594_323 and 3**13 // 7 == 227_760 and 3**13 % 7 == 3
+    assert 2**10 % 1000 == 24
+    assert abs(((3**13 / 7) - 227_760) * 7 - 3) < 1e-9
+    assert sum(p * length for p, length in zip((0.5, 0.25, 0.15, 0.1), (1, 2, 3, 3))) == 1.75
+    practice_entropy = -sum(p * math.log2(p) for p in (0.5, 0.25, 0.15, 0.1))
+    assert abs(practice_entropy - 1.7427376486) < 1e-9
+    assert 5**11 % 13 == 8 and 7**8 % 100 == 1
 
-    assert len(EXAMPLES) == 9, len(EXAMPLES)
-    assert sum(len(e.cases) for e in EXAMPLES) == 19
-    assert len(THEORY_TOC) == 6, len(THEORY_TOC)
-    assert sum(len(sections) for _, _, sections in THEORY_TOC) == 32
-    assert [code for code, _, _ in THEORY_TOC] == ["1a", "1b", "2a", "2b", "3a", "3b"]
+    assert len(EXAMPLES) == 11, len(EXAMPLES)
+    assert sum(len(e.cases) for e in EXAMPLES) == 23
+    assert len(THEORY_TOC) == 12, len(THEORY_TOC)
+    assert sum(len(sections) for _, _, sections in THEORY_TOC) == 70
+    assert [code for code, _, _ in THEORY_TOC] == [
+        "1a", "1b", "2a", "2b", "3a", "3b",
+        "4a", "4b", "5a", "5b", "6a", "6b"]
     all_titles = [title for _, _, sections in THEORY_TOC for title in sections]
     assert len(all_titles) == len(set(all_titles))
     codes = [e.code for e in EXAMPLES]
-    assert codes == [str(i) for i in range(1, 10)], codes
+    assert codes == [str(i) for i in range(1, 12)], codes
     for ex in EXAMPLES:
         assert 1 <= len(ex.cases) <= 4, (ex.code, len(ex.cases))
         assert 2 <= len(ex.traps) <= 3, ex.code
@@ -96,6 +112,10 @@ def main() -> None:
         "n = 15 uzlů": "8",
         "2^31 uzlů": "2147483648",
         "0,8125₁₀ → 0,1101₂": "0000 0000 0000 0000\n0000 0000 0000 1101",
+        "Průměrná délka kódu": "2",
+        "Entropie": "1.903701696",
+        "3^13 mod 7": "3.000000003",
+        "2^10 mod 1000": "24",
     }
     for label, display in expected_displays.items():
         case = next(c for e in EXAMPLES for c in e.cases if c.label == label)

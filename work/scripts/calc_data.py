@@ -13,11 +13,11 @@ OUT_DIR = Path(__file__).resolve().parents[1] / "out"
 
 # x, y in pixels on the 759x1420 photo
 KEYS: dict[str, tuple[int, int]] = {
-    "MENU": (539, 545),
+    "MENU": (532, 570),
     "SHIFT": (148, 560),
     "ALPHA": (230, 560),
     "ON": (617, 545),
-    "OPTN": (147, 632),
+    "OPTN": (150, 678),
     "CALC": (226, 632),
     "x2": (333, 742),
     "xbox": (427, 742),
@@ -52,7 +52,7 @@ KEYS: dict[str, tuple[int, int]] = {
     "dot": (270, 1267),
     "e10": (380, 1267),
     "ans": (490, 1267),
-    "eq": (541, 1267),
+    "eq": (600, 1267),
 }
 
 KEY_LABEL: dict[str, str] = {
@@ -186,7 +186,7 @@ EXAMPLES: tuple[Example, ...] = (
             ),
         ),
         traps=(
-            "Přepínač mění jen výstup; vstup musí být ve stejné soustavě, jakou píšeš.",
+            "Přepínač mění soustavu vstupu i výstupu; číslo musíš zadat v právě zvolené soustavě.",
             "Hexadecimální A–F nejsou písmena: A je klávesa (−), B je klávesa °' \", C je klávesa x⁻¹, D–F jsou sin/cos/tan.",
         ),
         source="1a PRE_READ s. 3–4; 1a VYUKA s. 5–8",
@@ -463,6 +463,7 @@ EXAMPLES: tuple[Example, ...] = (
                     Step(("0", "dot", "8", "1", "2", "5", "mul", "1", "6", "eq"),
                          "13", "0,8125 × 16 = 13; musí vyjít celé číslo."),
                     Step(("MENU", "3"), "Base-N", "Přepni do Base-N."),
+                    Step(("x2",), "Dec", "Přepni vstup na desítkovou soustavu."),
                     Step(("1", "3", "eq"), "13", "Zadej celé číslo 13."),
                     Step(("log",),
                          "0000 0000 0000 0000\n0000 0000 0000 1101",
@@ -480,6 +481,101 @@ EXAMPLES: tuple[Example, ...] = (
             "Násobení musí dát celé číslo. Pro 0,1₁₀ je binární zápis nekonečný.",
         ),
         source="1a VYUKA s. 8-12; 1a PRE_READ s. 3-4; manuál fx-991EX s. 23",
+    ),
+    Example(
+        code="10",
+        title="Huffmanova délka a entropie",
+        promise="Průměrnou délku Huffmanova kódu spočítej jako vážený součet; entropii jako záporný součet p·log2 p.",
+        mode="Calculate",
+        cases=(
+            Case(
+                label="Průměrná délka kódu",
+                screen_expr="0.4×1 + 0.2×2 + 0.25×3 + 0.15×3",
+                expression="0,4×1 + 0,2×2 + 0,25×3 + 0,15×3",
+                steps=(
+                    Step(("MENU", "1"), "Math", "Vstup do Calculate."),
+                    Step(("0", "dot", "4", "mul", "1", "add", "0", "dot", "2", "mul", "2"),
+                         "0.4×1+0.2×2", "Dvě nejčastější délky: 0,4×1 a 0,2×2."),
+                    Step(("add", "0", "dot", "2", "5", "mul", "3", "add", "0", "dot", "1", "5", "mul", "3"),
+                         "0.4×1+0.2×2\n+0.25×3+0.15×3", "Přidej zbylé dvě vážené délky."),
+                    Step(("eq",), "2", "Průměrná délka je 2 bity na znak."),
+                ),
+                result="2",
+                exact="2,000000000",
+                answer="2 bity na znak",
+            ),
+            Case(
+                label="Entropie",
+                screen_expr="−(0.4 log2 0.4 + 0.2 log2 0.2\n+ 0.25 log2 0.25 + 0.15 log2 0.15)",
+                expression="−(0,4 log2 0,4 + 0,2 log2 0,2 + 0,25 log2 0,25 + 0,15 log2 0,15)",
+                steps=(
+                    Step(("MENU", "1"), "Math", "Vstup do Calculate."),
+                    Step(("0", "dot", "4", "mul", "log", "2", "SHIFT", "rparen", "0", "dot", "4", "rparen", "eq"),
+                         "−0.528771238", "log(2, 0.4) je záporný."),
+                    Step(("add", "0", "dot", "2", "mul", "log", "2", "SHIFT", "rparen", "0", "dot", "2", "rparen", "eq"),
+                         "−0.9931568569", "Přidej člen pro p = 0.2."),
+                    Step(("add", "0", "dot", "2", "5", "mul", "log", "2", "SHIFT", "rparen", "0", "dot", "2", "5", "rparen", "eq"),
+                         "−1.493156857", "Přidej člen pro p = 0.25."),
+                    Step(("add", "0", "dot", "1", "5", "mul", "log", "2", "SHIFT", "rparen", "0", "dot", "1", "5", "rparen", "eq"),
+                         "−1.903701696", "Přidej poslední člen pro p = 0.15."),
+                    Step(("ans", "mul", "lparen", "minus", "1", "rparen", "eq"),
+                         "1.903701696", "Součet je záporný; přepiš ho na kladnou entropii."),
+                ),
+                result="1.903701696",
+                exact="1,903701696057348",
+                answer="1,9037 bitu na znak",
+            ),
+        ),
+        traps=(
+            "Entropie není průměrná délka: 1,9037 je dolní mez. Zadané délky dávají 2,0; optimální Huffman 1,95.",
+            "log na kalkulačce je desítkový; log2 p zadej jako log(2, p).",
+            "Váhy musí dávat 1. Když vynecháš znak, entropie i průměr vyjdou špatně.",
+        ),
+        source="4a VYUKA s. 25; 4a PRE_READ s. 5",
+    ),
+    Example(
+        code="11",
+        title="Modulární aritmetika",
+        promise="Klávesa mod není: kalkulačka má konečnou přesnost. Vyděl, odečti celou část a zbytek dopočítej; rozdíl zaokrouhli.",
+        mode="Calculate",
+        cases=(
+            Case(
+                label="3^13 mod 7",
+                screen_expr="Ans×7",
+                expression="3^13 − 7×227760",
+                steps=(
+                    Step(("MENU", "1"), "Math", "Vstup do Calculate."),
+                    Step(("3", "xbox", "1", "3", "eq"), "1594323", "Mocnina; vejde se na displej."),
+                    Step(("ans", "div", "7", "eq"), "227760.4286", "Displej 10 číslic; Ans drží 15."),
+                    Step(("ans", "sub", "2", "2", "7", "7", "6", "0", "eq"),
+                         "0.428571429", "Odečti celou část 227760."),
+                    Step(("ans", "mul", "7", "eq"), "3.000000003",
+                         "×7; displej ukáže 3.000000003, zbytek je 3."),
+                ),
+                result="3.000000003",
+                exact="3",
+                answer="3^13 ≡ 3 (mod 7); displej 3.000000003",
+            ),
+            Case(
+                label="2^10 mod 1000",
+                expression="2^10 − 1000×1",
+                steps=(
+                    Step(("MENU", "1"), "Math", "Vstup do Calculate."),
+                    Step(("2", "xbox", "1", "0", "eq"), "1024", "Mocnina je 1024."),
+                    Step(("ans", "sub", "1", "0", "0", "0", "mul", "1", "eq"),
+                         "24", "Odečti násobek modulu: 1024 − 1000."),
+                ),
+                result="24",
+                exact="24",
+                answer="2^10 ≡ 24 (mod 1000)",
+            ),
+        ),
+        traps=(
+            "Kalkulačka nemá klávesu mod ani funkci zbytku; po dělení odečti celou část.",
+            "3.000000003 není jiný zbytek: 3/7 se na 15 míst nevejde. Přesně 3^13 = 7×227760 + 3.",
+            "3^13 se ještě vejde přesně. U velkých exponentů mocnina přeteče; použij square-and-multiply a redukuj modulo po každém kroku.",
+        ),
+        source="5b VYUKA s. 3–9; 5b PRE_READ s. 2–6",
     ),
 )
 
@@ -590,8 +686,21 @@ PRACTICE = {
     ),
     "8": Practice(
         parts=("Dokonale vyvážený strom má 63 uzlů. Urči výšku a počet listů.",
-               "Dokonale vyvážený strom má 1 048 575 uzlů. Urči výšku a počet listů."),
+               "Dokonale vyvážený strom má 2 097 151 uzlů. Urči výšku a počet listů."),
         answers=("h = 5; listů 32", "h = 20; listů 1 048 576"),
-        steps=("log(2,64)-1 = a 2^5 =", "log(2,1048576)-1 = a 2^20 ="),
+        steps=("log(2,64)-1 = a 2^5 =", "log(2,2097152)-1 = a 2^20 ="),
+    ),
+    "10": Practice(
+        parts=("Kódy mají délky 1, 2, 3, 3 a pravděpodobnosti 0,5; 0,25; 0,15; 0,1. Spočítej průměrnou délku.",
+               "Pro stejné rozdělení spočítej entropii."),
+        answers=("1,75 bitu", "1,742737649 bitu"),
+        steps=("0.5×1+0.25×2+0.15×3+0.1×3 =",
+               "(0.5 log(2,0.5)+0.25 log(2,0.25)+0.15 log(2,0.15)+0.1 log(2,0.1))×(−1) ="),
+    ),
+    "11": Practice(
+        parts=("Vypočítej 5^11 mod 13.", "Vypočítej 7^8 mod 100."),
+        answers=("8", "1"),
+        steps=("5 x□ 11 = ÷ 13 =, odečti celou část, ×13 =, displej 8.00000006 → 8",
+               "7 x□ 8 = ÷ 100 =, odečti celou část, ×100 ="),
     ),
 }

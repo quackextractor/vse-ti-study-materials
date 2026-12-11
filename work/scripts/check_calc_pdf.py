@@ -21,12 +21,15 @@ def check_calc():
     doc = pymupdf.open(OUT / "07-kalkulacka-cviceni.pdf")
     problems = []
     toc = doc.get_toc()
-    if len(toc) < 29:
+    if len(toc) < 33:
         problems.append(f"TOC has only {len(toc)} entries")
-    # links on TOC page (page 2)
-    links = [l for l in doc[1].get_links() if l.get("kind") == pymupdf.LINK_GOTO]
-    if len(links) < 29:
-        problems.append(f"TOC page has {len(links)} goto links")
+    # links may span several TOC pages
+    first_body = next(page for level, title, page in toc
+                      if title == "Příklady a cvičení") - 1
+    links = [l for i in range(1, first_body) for l in doc[i].get_links()
+             if l.get("kind") == pymupdf.LINK_GOTO]
+    if len(links) < 33:
+        problems.append(f"TOC pages have {len(links)} goto links")
     targets = {l.get("page") for l in links if l.get("page") is not None}
     missing = [(t, pg) for t, pg in [(x[1], x[2]) for x in toc] if pg - 1 not in targets]
     if missing:
@@ -56,8 +59,8 @@ def check_calc():
         if xref in seen:
             problems.append(f"page {i+1}: screen xref {xref} already used on page {seen[xref]}")
         seen[xref] = i + 1
-    if len(seen) != 19:
-        problems.append(f"expected 19 case pages, found {len(seen)}")
+    if len(seen) != 23:
+        problems.append(f"expected 23 case pages, found {len(seen)}")
     bad = glyphs(doc)
     if bad:
         problems.append(f"forbidden glyphs: {bad}")

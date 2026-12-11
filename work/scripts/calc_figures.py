@@ -22,6 +22,52 @@ def _font(path: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, size)
 
 
+def _wrap_text(draw, text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
+    """Wrap a long expression at spaces, then hard-break very long words."""
+    lines: list[str] = []
+    current = ""
+    for paragraph in text.split("\n"):
+        for word in paragraph.split(" "):
+            trial = word if not current else f"{current} {word}"
+            if draw.textlength(trial, font=font) <= max_width:
+                current = trial
+                continue
+            if current:
+                lines.append(current)
+            while draw.textlength(word, font=font) > max_width:
+                cut = len(word)
+                while cut > 1 and draw.textlength(word[:cut], font=font) > max_width:
+                    cut -= 1
+                lines.append(word[:cut])
+                word = word[cut:]
+            current = word
+        if current:
+            lines.append(current)
+            current = ""
+    return lines or [""]
+
+
+def _mask_lcd(im: Image.Image, draw: ImageDraw.ImageDraw) -> None:
+    """Cover the unrelated table with a plausible switched-off LCD."""
+    scale = 760 / Image.open(CALC_IMAGE).width
+    sx0, sy0, sx1, sy1 = [round(v * scale) for v in (150, 278, 635, 448)]
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((sx0, sy0, sx1, sy1), radius=10, fill=255)
+    gradient = Image.new("RGB", im.size, "#20261F")
+    gd = ImageDraw.Draw(gradient)
+    top, bottom = (54, 66, 50), (24, 31, 22)
+    for y in range(sy0, sy1 + 1):
+        t = (y - sy0) / max(1, sy1 - sy0)
+        color = tuple(round(a + (b - a) * t) for a, b in zip(top, bottom))
+        gd.line((sx0, y, sx1, y), fill=color)
+    im.paste(gradient, (0, 0), mask)
+    draw.polygon(
+        [(sx0 + 8, sy0 + 6), (sx1 - 42, sy0 + 6), (sx0 + 74, sy1 - 8), (sx0 + 8, sy1 - 8)],
+        fill=(255, 255, 255, 10),
+    )
+    draw.rounded_rectangle((sx0, sy0, sx1, sy1), radius=10, outline="#6F7F63", width=2)
+
+
 def render_photo(example, index: int, out_dir: Path = OUT) -> Path:
     """Annotate every key press in one case."""
     case = example.cases[index - 1]
@@ -31,8 +77,7 @@ def render_photo(example, index: int, out_dir: Path = OUT) -> Path:
     im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
     draw = ImageDraw.Draw(im, "RGBA")
     # the owner's photo has an unrelated statistics table on the LCD; mask it
-    sx0, sy0, sx1, sy1 = [round(v * scale) for v in (165, 305, 615, 425)]
-    draw.rounded_rectangle((sx0, sy0, sx1, sy1), radius=10, fill="#20261F", outline="#6F7F63", width=2)
+    _mask_lcd(im, draw)
     font = _font(FONT, 54)
     done: set[str] = set()
     for key, _step_i in presses:
@@ -53,8 +98,7 @@ def render_cover() -> Path:
     scale = 760 / im.width
     im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
     draw = ImageDraw.Draw(im, "RGBA")
-    sx0, sy0, sx1, sy1 = [round(v * scale) for v in (165, 305, 615, 425)]
-    draw.rounded_rectangle((sx0, sy0, sx1, sy1), radius=10, fill="#20261F", outline="#6F7F63", width=2)
+    _mask_lcd(im, draw)
     out = OUT / "cover-photo.jpg"
     im.save(out, quality=88, optimize=True, dpi=(220, 220))
     return out
@@ -92,7 +136,12 @@ def render_screen(example, index: int, out_dir: Path = OUT) -> Path:
     draw.text((18, 10), label, font=_font(FONT, 28), fill=GREEN_INK)
     expr = case.screen_expr or case.expression
     size = 32 if len(expr) <= 24 else 28
-    draw.text((18, 70), expr, font=_font(MONO, size), fill=GREEN_INK)
+    expr_font = _font(MONO, size)
+    lines_expr = _wrap_text(draw, expr, expr_font, w - 36)
+    y_expr = 66
+    for line in lines_expr:
+        draw.text((18, y_expr), line, font=expr_font, fill=GREEN_INK)
+        y_expr += size + 6
     lines = case.result.split("\n")
     longest = max(len(x) for x in lines)
     rsize = 42 if longest <= 18 else (30 if longest <= 28 else 24)

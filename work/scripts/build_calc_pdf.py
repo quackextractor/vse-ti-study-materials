@@ -146,6 +146,8 @@ HOWTO = {
     "7": "určit průnik množin. Množinu ulož jako bitové číslo; průnik je bitový AND, sjednocení OR.",
     "8": "z počtu uzlů n určit výšku h a počet listů. Pro dokonale vyvážený strom platí n = 2^(h+1) − 1, listy = 2^h, h = log2(n+1) − 1.",
     "9": "převést desetinný zlomek na binární. Base-N pracuje jen s celými čísly: vynásob zlomek 2^n, převeď celek a posuň binární čárku o n míst doleva.",
+    "10": "spočítat průměrnou délku kódu a entropii. Průměr je vážený součet p×d; entropie je −Σ p·log2 p, tedy součet záporných logaritmů přepsaný na kladné číslo.",
+    "11": "najít zbytek po dělení bez klávesy mod. Vyděl, odečti celou část a desetinnou část vynásob modulem; u malých čísel můžeš odečíst násobek rovnou.",
 }
 
 
@@ -167,14 +169,14 @@ def base_note(ex, case):
             right = "osmičková (Oct) a hexadecimální (Hex)"
         else:
             right = BASE_NAME.get(b, b)
-        return f"vstup {left} → výstup {right}"
+        return f"vstup: {left} → výstup: {right}"
     if ex.mode == "Base-N":
         if ex.code == "2":
-            return "vstup i výstup dvojková (Bin)"
+            return "vstup i výstup: dvojková (Bin)"
         if ex.code == "3":
-            return "vstup desítková (Dec) → výstup hexadecimální (Hex), dolní bajt"
+            return "vstup: desítková (Dec) → výstup: hexadecimální (Hex), dolní bajt"
         if ex.code == "7":
-            return "vstup i výstup dvojková (Bin); výsledek zapiš i hexadecimálně"
+            return "vstup i výstup: dvojková (Bin); výsledek zapiš i hexadecimálně"
     return ""
 
 
@@ -213,9 +215,9 @@ def build():
     story.append(Paragraph("Ukážeme si přesné klávesy, pořadí a to, co uvidíš na displeji. "
                            "Co jde zmáčknout, to nepočítej z hlavy.", styles["body"]))
     story.append(Spacer(1, 6 * mm))
-    story.append(Paragraph("9 témat: řešené příklady; u osmi z nich i cvičení k vyzkoušení", styles["small"]))
+    story.append(Paragraph("11 témat: řešené příklady; u deseti z nich i cvičení k vyzkoušení", styles["small"]))
     story.append(Spacer(1, 4 * mm))
-    story.append(Paragraph("30. 11. 2026 · Moodle TI + manuál Casio fx-570/991EX", styles["cap"]))
+    story.append(Paragraph("10. 12. 2026 · Moodle TI + manuál Casio fx-570/991EX", styles["cap"]))
     story.append(PageBreak())
 
     # TOC
@@ -233,7 +235,7 @@ def build():
     story.append(Paragraph(
         "Režim poznáš podle prvního řádku displeje: <b>Math</b> je běžný Calculate, "
         "<b>[Dec]</b>, <b>[Hex]</b>, <b>[Bin]</b> a <b>[Oct]</b> jsou soustavy v Base-N. "
-        "Přepínač mění jen výstup; vstup musí být ve stejné soustavě, jakou píšeš.",
+        "Přepínač mění soustavu vstupu i výstupu; číslo musíš zadat v právě zvolené soustavě.",
         styles["body"]))
     story.append(Paragraph(
         "V Base-N nepoužívej desetinnou čárku ani exponent. Čísla jsou 32bitová se znaménkem; "
@@ -318,7 +320,7 @@ def build():
                 story.append(Paragraph(f"• {plain(t)}", styles["body"]))
         practice = D.PRACTICE.get(ex.code)
         if practice:
-            pb = [Paragraph("Zkus sám", styles["h3"])]
+            pb = [Paragraph(f"Zkus sám · {ex.code}", styles["h3"])]
             for j, prompt in enumerate(practice.parts, 1):
                 pb.append(Paragraph(f"<b>{j}.</b> {plain(prompt)}", styles["body"]))
             pb.append(Paragraph("Řešení najdeš na konci průvodce.", styles["small"]))
@@ -351,6 +353,9 @@ def build():
         ("Mocnina", "x□ (např. 3 x□ 40 =)"),
         ("Faktoriál", "SHIFT + x^-1 (x!)"),
         ("log o základu", "log(a,b): log, základ, SHIFT+), číslo, )"),
+        ("Průměrná délka kódu", "Σ p×d: pravděpodobnost × délka kódu, sečti"),
+        ("Entropie", "−Σ p·log(2,p): součet p×log(2,p), pak ×(−1)"),
+        ("Zbytek po dělení", "a ÷ n =, odečti celou část, × n =, zaokrouhli"),
         ("AND / OR / XOR", "OPTN 3 / 4 / 5"),
         ("NOT", "OPTN 2"),
     ]
@@ -365,20 +370,28 @@ def build():
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
     story.append(t)
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph("Zdroje: Moodle TI – 1a/1b/2a/2b/3a/3b (PRE_READ, VYUKA, POST_READING); "
-                           "manuál Casio fx-570/991EX. Foto: vlastní. 30. 11. 2026.", styles["small"]))
+    story.append(Paragraph("Zdroje: Moodle TI – 1a–6b (PRE_READ, VYUKA, POST_READING); "
+                           "manuál Casio fx-570/991EX. Foto: vlastní. 10. 12. 2026.", styles["small"]))
 
     doc.multiBuild(story)
-    # make the printed TOC clickable: link each outline title on the TOC page
+    # make the printed TOC clickable: link each outline title on every TOC page
     import pymupdf
     pdf = pymupdf.open(out)
-    toc_page = pdf[1]
-    for level, title, page in pdf.get_toc():
-        hits = toc_page.search_for(title)
-        if hits:
-            r = hits[0]
-            toc_page.insert_link({"kind": pymupdf.LINK_GOTO, "from": r,
-                                  "page": page - 1, "to": pymupdf.Point(0, 0)})
+    outline = pdf.get_toc()
+    first_body = next(page for level, title, page in outline
+                      if title == "Příklady a cvičení") - 1
+    missing = []
+    for level, title, page in outline:
+        for idx in range(1, first_body):
+            hits = pdf[idx].search_for(title)
+            if hits:
+                pdf[idx].insert_link({"kind": pymupdf.LINK_GOTO, "from": hits[0],
+                                      "page": page - 1, "to": pymupdf.Point(0, 0)})
+                break
+        else:
+            missing.append(title)
+    if missing:
+        print(f"WARN missing TOC link for {len(missing)}: {missing[:3]}")
     tmp = out.with_name(out.stem + ".tmp.pdf")
     pdf.save(tmp, garbage=3)
     pdf.close()

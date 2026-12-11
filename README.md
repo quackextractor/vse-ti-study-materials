@@ -9,7 +9,7 @@ Short Czech study guides covering all 12 TI topics, plus a calculator guide and 
 - [Final test - answer key](work/out/15-finalni-test-reseni.pdf) - solutions and point allocation.
 - [Mock midterm](work/out/10-zkusebni-test.pdf) - first six topics, 5 tasks, 40 points, 45 minutes.
 - [Mock midterm - answer key](work/out/10-zkusebni-test-reseni.pdf) - solutions and point allocation.
-- [Calculator exercises](work/out/07-kalkulacka-cviceni.pdf) - which keys to press on the Casio fx-991EX, with screen previews.
+- [Calculator exercises](work/out/07-kalkulacka-cviceni.pdf) - 23 worked cases across 11 topics on the Casio fx-991EX, with screen previews and practice.
 
 ## Guides
 

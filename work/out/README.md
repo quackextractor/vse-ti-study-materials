@@ -45,8 +45,8 @@ hodnotu a rozdíl vysvětluje.
 
 | Soubor | Co to je | Stran |
 |---|---|---|
-| `07-kalkulacka-cviceni.pdf` | 19 řešených případů na Casio fx-991EX, po každém tématu cvičení k vyzkoušení, odpovědi a tahák | 23 |
-| `08-teorie-vse.pdf` | všech šest teorií v jednom PDF, jednostránkový obsah s odkazy | 39 |
+| `07-kalkulacka-cviceni.pdf` | 23 řešených případů v 11 tématech na Casio fx-991EX, 10 sad cvičení, odpovědi a tahák | 28 |
+| `08-teorie-vse.pdf` | všech 12 teorií v jednom PDF, obsah s odkazy | 82 |
 
 Build:
 
