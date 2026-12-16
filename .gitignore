@@ -11,7 +11,19 @@ work/tmp/
 work/tmp_txt/
 work/txt/
 work/source-text/
+work/source-text2/
 work/_r3text/
+
+# Local task notes and legacy cheat-sheet/scratch artifacts
+AGENT-INSTRUCTIONS-*.md
+work/out/09-tahak*
+work/scripts/build_tahak*.py
+work/out/4a.pdf
+work/out/4b.pdf
+work/out/5a.pdf
+work/out/5b.pdf
+work/out/6a.pdf
+work/out/6b.pdf
 work/manual-*.png
 work/manual-fx991.txt
 work/calc-grid.png
