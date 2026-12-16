@@ -453,7 +453,7 @@ def _build_huffman(frequencies, codes):
 
 
 def huffman_drawing(frequencies, codes, width, height):
-    """Draw a Huffman tree in dark ink; edge 0/1 labels use solution red."""
+    """Draw a Huffman tree in dark ink; edge 0/1 labels use dark ink."""
     root = _build_huffman(frequencies, codes)
     leaves = []
     pos = {}
@@ -508,7 +508,7 @@ def huffman_drawing(frequencies, codes, width, height):
             mx, my = (px + cx) / 2.0, (py + cy) / 2.0
             off_x = -5.5 if (cx < px) else 5.5
             d.add(String(mx + off_x, my + 1.8, bit, fontName="DV-B",
-                         fontSize=7.0, fillColor=SOLUTION_RED,
+                         fontSize=7.0, fillColor=INK,
                          textAnchor="middle"))
             draw(child)
         if node.symbol is not None:

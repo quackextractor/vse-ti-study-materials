@@ -112,6 +112,25 @@ covered by rendered geometry/visual review rather than a separate box-internal
 assertion; `id(node)` drawing keys left as-is (deterministic in current
 lifetime); variant validation checks symbol set and costs.
 
+## Round 3: fresh critic on B
+
+Independent content/QA critic on the rebuilt B previews: no P0; all answers,
+calculations, truth table/UDNF, BST, Huffman codes/cost, RSA, BFS/DFS/Dijkstra
+and Kruskal recomputed correct; no clipping/overlap/overflow.
+
+- P1 fixed: Huffman edge 0/1 labels were solution red instead of dark ink;
+  changed `filled_solution_common.py` edge labels to dark ink (shared, so A
+  was rebuilt and re-checked too).
+- P1 fixed: B task 6c Kruskal working line repeated the accepted/rejected edge
+  list already in the solution line; replaced with concise component insight.
+- P1 addressed: task 4 fixed-height frame whitespace; added a second compact
+  duplicates walkthrough `[2, 2, 2], c = 4` (result 0 -> 1 -> 3). Remaining
+  lower whitespace is preserved blank-answer space in the unchanged 188 mm
+  box.
+- P2 left: line breaks inside long formulas; bottom whitespace on one-task
+  pages 2/3/6; minor Czech wording "střed index 4"; both harmless and match
+  the preserved blank layout/protected key wording.
+
 ## Automated checks
 
 `python work/scripts/check_final_tests.py` runs structure/content/math/geometry
@@ -123,7 +142,7 @@ cost and answers; verifies blank/key builders untouched and baseline hashes.
 
 ## Commits
 
-- Variant A: commit "Add filled-solution variant A" on 2026-12-16, pushed to
-  origin/main.
+- Variant A: commit 3347514 "Add filled-solution variant A" on 2026-12-16,
+  pushed to origin/main.
 - Variant B: pending.
 - Full: pending.

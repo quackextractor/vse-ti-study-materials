@@ -105,7 +105,9 @@ VARIANTS = {
                     "pocty.get(c − x, 0) je počet dřívějších indexů i s A[i] = c − x; každá "
                     "dvojice i < j se započte jednou, až když je na řadě j. Duplicity "
                     "[2, 2, 2] při c = 4 dají 3 dvojice, záporná čísla fungují také. "
-                    "Alternativa s tříděním a dvěma ukazateli má čas O(n log n).",
+                    "Alternativa s tříděním a dvěma ukazateli má čas O(n log n). "
+                    "Druhý průběh pro [2, 2, 2], c = 4: x = 2 postupně přičte 0, 1 a 2 "
+                    "(dřívější výskyty dvojky), výsledek 0 → 1 → 3.",
         "own_walkthrough": "pro [1, 2, 3, 4], c = 5: po x = 1 je pocty = {1: 1}, "
                            "vysledek = 0; pro x = 2 (hledáme 3) pocty.get(3, 0) = 0, "
                            "pocty = {1: 1, 2: 1}; pro x = 3 (hledáme 2) přičteme 1, "
@@ -122,16 +124,16 @@ VARIANTS = {
         "graph_work": {
             "bfs": "Fronta: D → vložíme B, C, E, F → z B vložíme A → C, E, F, A postupně vypíšeme.",
             "dfs": "Rekurzivní preorder s abecedním pořadím sousedů: D → B → A → C → E → F.",
-            "mst": "Kruskal podle vah přijme C–D (1), B–C (2), D–F (2), E–F (3), A–B (4); hrany A–C (5), B–D (6), C–E (6), D–E (7) už tvoří cykly.",
+            "mst": "Bere se vzestupně podle vah (1, 2, 2, 3, 4); každá přijatá hrana spojí dvě různé komponenty, po páté hraně je kostra na všech 6 vrcholech.",
         },
         "mc_reasons": {
             "a": "MSB má váhu −128 a ostatní bity jsou 0, proto 1000 0000 = −128.",
             "b": "log n roste asymptoticky pomaleji než n log n, n² i 2^n.",
-            "c": "dobrá hashovací funkce rozděluje klíče co nejrovnoměrněji mezi pozice.",
+            "c": "rovnoměrné rozložení klíčů minimalizuje kolize.",
             "d": "implikace x1 ⇒ x2 je ekvivalentní disjunkci ¬x1 ∨ x2.",
             "e": "kořen 5 má děti 2 a 8; uzel 2 má děti 1 a 3, listy jsou 1, 3, 8.",
             "f": "prefixový kód (žádný kód není prefixem jiného) umožňuje jednoznačné dekódování.",
-            "g": "seznam sousedů (adjacency list) ukládá pro každý vrchol jeho sousedy.",
+            "g": "pro každý vrchol ukládá seznam jeho sousedů.",
             "h": "φ(15) = 15 · (1 − 1/3) · (1 − 1/5) = 15 · 2/3 · 4/5 = 8.",
         },
     },

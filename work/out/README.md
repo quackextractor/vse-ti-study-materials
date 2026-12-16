@@ -66,11 +66,13 @@ python work/scripts/check_calc_pdf.py
 | `16-finalni-test-dny1-5-A.pdf`, `16-finalni-test-dny1-5-A-reseni.pdf` | závěrečný test dnů 1–5, varianta A, s klíčem |
 | `16-finalni-test-dny1-5-B.pdf`, `16-finalni-test-dny1-5-B-reseni.pdf` | závěrečný test dnů 1–5, varianta B, s klíčem |
 | `16-finalni-test-dny1-5-A-reseni-vyplneno.pdf` | varianta A s vyplněnými řešeními, postupy a komentáři přímo v prázdném testu |
+| `16-finalni-test-dny1-5-B-reseni-vyplneno.pdf` | varianta B s vyplněnými řešeními, postupy a komentáři přímo v prázdném testu |
 
 Vyplněné varianty mají řešení tmavě červeně, kód v barevném bloku se syntaxí a stromy v tmavě modrém inkoustu. Build a kontrola:
 
 ```bash
 python work/scripts/build_filled_solutions.py A
+python work/scripts/build_filled_solutions.py B
 python work/scripts/check_final_tests.py
 ```
 

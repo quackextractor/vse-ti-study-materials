@@ -12,6 +12,7 @@ Short Czech study guides covering all 12 TI topics, plus a calculator guide and 
 - [Final test - days 1-5, variant A - filled solutions](work/out/16-finalni-test-dny1-5-A-reseni-vyplneno.pdf) - worked solutions and reasoning written into the blank test, dark red for solutions, syntax-coloured code.
 - [Final test - days 1-5, variant B](work/out/16-finalni-test-dny1-5-B.pdf) - different questions covering topics 1a-5b, 7 tasks, 60 points, 60 minutes.
 - [Final test - days 1-5, variant B - answer key](work/out/16-finalni-test-dny1-5-B-reseni.pdf) - solutions and point allocation.
+- [Final test - days 1-5, variant B - filled solutions](work/out/16-finalni-test-dny1-5-B-reseni-vyplneno.pdf) - worked solutions and reasoning written into the blank test, dark red for solutions, syntax-coloured code.
 - [Mock midterm](work/out/10-zkusebni-test.pdf) - first six topics, 5 tasks, 40 points, 45 minutes.
 - [Mock midterm - answer key](work/out/10-zkusebni-test-reseni.pdf) - solutions and point allocation.
 - [Calculator exercises](work/out/07-kalkulacka-cviceni.pdf) - 23 worked cases across 11 topics on the Casio fx-991EX, with screen previews and practice.
@@ -44,6 +45,7 @@ python work/scripts/build_final_test.py
 python work/scripts/build_final_test_1_5_a.py
 python work/scripts/build_final_test_1_5_b.py
 python work/scripts/build_filled_solutions.py A
+python work/scripts/build_filled_solutions.py B
 python work/scripts/check_final_tests.py
 ```
 
