@@ -17,8 +17,10 @@ import re
 import sys
 from xml.sax.saxutils import escape
 
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import KeepTogether, PageBreak, Paragraph, Spacer
+from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, Spacer,
+                                Table, TableStyle)
 
 from build_test import P, OUT
 from final_test_common import (CONTENT_WIDTH, code_box, item, mc_item)
@@ -28,6 +30,37 @@ import build_final_test_1_5_a as bft16a
 import build_final_test_1_5_b as bft16b
 
 BOX_INNER_WIDTH = CONTENT_WIDTH - 10  # contained_box left/right padding 5 pt
+
+_MC_OPT_FILLED = ParagraphStyle(
+    "mcopt_filled", fontName="DV", fontSize=9.2, leading=10.8,
+    leftIndent=5 * mm, spaceAfter=0,
+)
+
+
+def _mc_item_filled(label, text, options, pts=1):
+    """Slightly tighter MC item so all 8 solutions of the full test fit page 1."""
+    if len(options) != 4:
+        raise ValueError("MC item must have exactly four options")
+    q = item(label, text, pts)
+
+    def opt(letter, txt):
+        return Paragraph(f"<b>{letter})</b> {txt}", _MC_OPT_FILLED)
+
+    rows = [
+        [opt("A", options[0]), opt("B", options[1])],
+        [opt("C", options[2]), opt("D", options[3])],
+    ]
+    half = CONTENT_WIDTH / 2.0
+    tbl = Table(rows, colWidths=[half, half], hAlign="LEFT")
+    tbl.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (0, -1), 4 * mm),
+        ("RIGHTPADDING", (1, 0), (1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0.65 * mm),
+    ]))
+    return KeepTogether([q, Spacer(1, 0.3 * mm), tbl, Spacer(1, 0.3 * mm)])
 
 
 def C(text):
@@ -42,7 +75,7 @@ VARIANTS = {
         "output": "16-finalni-test-dny1-5-A-reseni-vyplneno.pdf",
         "codes": {"A": "0", "B": "10", "C": "110", "D": "111"},
         "huffman_note": "Jiný platný strom se záměnou levého a pravého syna je "
-                        "také správně; celková délka musí vyjít 21 bitů.",
+                        "také správný; celková délka musí vyjít 21 bitů.",
         "own_approach": "Stačí jediný průchod polem. Při něm si pamatujeme nejmenší "
                         "dosud viděný prvek (min_so_far) a nejlepší rozdíl (best). "
                         "Pro každý další prvek A[j] porovnáme A[j] − min_so_far s "
@@ -91,7 +124,7 @@ VARIANTS = {
         "module": bft16b,
         "output": "16-finalni-test-dny1-5-B-reseni-vyplneno.pdf",
         "codes": {"A": "11", "B": "10", "C": "00", "D": "010", "E": "011"},
-        "huffman_note": "Jiný platný strom se záměnou synů je také správně; "
+        "huffman_note": "Jiný platný strom se záměnou synů je také správný; "
                         "celková délka musí vyjít 33 bitů.",
         "own_approach": "Slovník pocty uchovává počty už viděných hodnot. Pro "
                         "každé x ve vstupu nejprve přičteme hodnotu pocty.get(c - x, 0), "
@@ -139,10 +172,11 @@ VARIANTS = {
     },
     "FULL": {
         "module": bft15,
+        "compact_mc": True,
         "output": "15-finalni-test-reseni-vyplneno.pdf",
         "codes": {"A": "0", "B": "10", "C": "110", "D": "111"},
         "huffman_note": "Jiný platný strom se záměnou levého a pravého syna je "
-                        "také správně; celková délka musí vyjít 17 bitů.",
+                        "také správný; celková délka musí vyjít 17 bitů.",
         "own_approach": "Všechny hodnoty pole vložíme do hashovací množiny hodnoty. "
                         "Proměnnou x spustíme od 1 a v cyklu while zvyšujeme x, "
                         "dokud se x v množině nachází. První x, které v množině "
@@ -153,9 +187,10 @@ VARIANTS = {
         "own_memory": "O(n) – hashovací množina uchovává až n hodnot z pole.",
         "own_note": "Množina hodnoty obsahuje právě hodnoty z pole, takže test x in hodnoty "
                     "je O(1) v průměru. Cyklus se zastaví nejpozději na x = n + 1, protože "
-                    "mezi 1 až n+1 musí být alespoň jedno číslo, které v poli není. "
+                    "mezi 1 a n+1 musí být alespoň jedno číslo, které v poli není. "
                     "Záporná čísla ani duplicity výsledek neovlivní; alternativa se "
-                    "setříděním má čas O(n log n).",
+                    "setříděním má čas O(n log n). Hraniční případy: [1, 2, 3] → 4, "
+                    "prázdné pole → 1, samé zápory → 1.",
         "own_walkthrough": "pro [3, 4, −1, 1]: hodnoty = {3, 4, −1, 1}; "
                            "x = 1 je v množině → x = 2; 2 v množině není → "
                            "cyklus while končí a funkce vrátí 2.",
@@ -238,11 +273,15 @@ def _key_answer(task, cfg, mod):
             idx = "ABCD".index(it["correct"])
             opt = it["options"][idx]
             # mc_item itself is a KeepTogether; do not nest KeepTogether blocks.
-            s.append(mc_item(it["label"], it["question"], it["options"],
-                             it["points"]))
+            if cfg.get("compact_mc"):
+                s.append(_mc_item_filled(it["label"], it["question"],
+                                         it["options"], it["points"]))
+            else:
+                s.append(mc_item(it["label"], it["question"], it["options"],
+                                 it["points"]))
             s.append(F.mc_solution(it["label"], it["correct"], opt,
                                    reasons[it["label"]]))
-            s.append(Spacer(1, 0.7 * mm))
+            s.append(Spacer(1, 0.4 * mm if cfg.get("compact_mc") else 0.7 * mm))
 
     elif kind == "short":
         for it in task["items"]:
@@ -400,7 +439,8 @@ def _key_answer(task, cfg, mod):
                 Spacer(1, 0.4 * mm),
                 P("<b>DFS:</b>", "body"),
                 F.solution_panel([
-                    Paragraph(f"<b>{dfs_seq}.</b>", F.SOLUTION_COMPACT),
+                    Paragraph(f"<b>{ia['label']})</b> {dfs_seq}.",
+                              F.SOLUTION_COMPACT),
                     Paragraph(gw["dfs"], F.SOLUTION_LABEL),
                 ]),
             ]

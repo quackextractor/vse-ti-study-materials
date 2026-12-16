@@ -38,7 +38,7 @@ import filled_solution_common as fsc        # noqa: E402
 
 # Filled-solution variants that must exist after each sequential commit:
 # A first, then A+B, then A+B+FULL.
-EXPECTED_FILLED = ["A", "B"]
+EXPECTED_FILLED = ["A", "B", "FULL"]
 FILLED_META = {
     "A": {
         "output": "16-finalni-test-dny1-5-A-reseni-vyplneno.pdf",

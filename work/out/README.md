@@ -63,6 +63,7 @@ python work/scripts/check_calc_pdf.py
 |---|---|
 | `10-zkusebni-test.pdf`, `10-zkusebni-test-reseni.pdf` | průběžný mock test, 5 úloh, 40 bodů, 45 minut, s klíčem |
 | `15-finalni-test.pdf`, `15-finalni-test-reseni.pdf` | závěrečný test všech 12 témat, 7 úloh, 60 bodů, 60 minut, s klíčem |
+| `15-finalni-test-reseni-vyplneno.pdf` | závěrečný test všech 12 témat s vyplněnými řešeními, postupy a komentáři přímo v prázdném testu |
 | `16-finalni-test-dny1-5-A.pdf`, `16-finalni-test-dny1-5-A-reseni.pdf` | závěrečný test dnů 1–5, varianta A, s klíčem |
 | `16-finalni-test-dny1-5-B.pdf`, `16-finalni-test-dny1-5-B-reseni.pdf` | závěrečný test dnů 1–5, varianta B, s klíčem |
 | `16-finalni-test-dny1-5-A-reseni-vyplneno.pdf` | varianta A s vyplněnými řešeními, postupy a komentáři přímo v prázdném testu |
@@ -73,6 +74,7 @@ Vyplněné varianty mají řešení tmavě červeně, kód v barevném bloku se 
 ```bash
 python work/scripts/build_filled_solutions.py A
 python work/scripts/build_filled_solutions.py B
+python work/scripts/build_filled_solutions.py FULL
 python work/scripts/check_final_tests.py
 ```
 

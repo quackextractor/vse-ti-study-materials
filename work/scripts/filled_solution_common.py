@@ -12,6 +12,7 @@ This module is additive: the blank tests, their answer keys and
 import html as html_mod
 import io
 import keyword
+import re
 import tokenize
 
 from reportlab.graphics.shapes import Circle, Drawing, Ellipse, Line, String
@@ -179,10 +180,20 @@ def solution_trace_table(rows, width=CONTENT_WIDTH, weights=None):
     return tbl
 
 
+_SUBSCRIPTS = str.maketrans("0123456789+-=()", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎")
+
+
+def _plain_option(text):
+    """Convert simple sub tags to Unicode subscripts, then strip any markup."""
+    text = re.sub(r"<sub>(.*?)</sub>",
+                  lambda m: m.group(1).translate(_SUBSCRIPTS), str(text))
+    return re.sub(r"<[^>]+>", "", text)
+
+
 def mc_solution(label, correct, option, reason):
     """One-line dark-red MC answer + reasoning under an item's options."""
-    opt = html_mod.escape(str(option))
-    why = html_mod.escape(str(reason))
+    opt = html_mod.escape(_plain_option(option))
+    why = html_mod.escape(_plain_option(reason))
     return Paragraph(
         f"<b>Řešení {html_mod.escape(str(label))}: {correct}) {opt}</b> – {why}",
         SOLUTION_MC)

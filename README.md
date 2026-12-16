@@ -7,6 +7,7 @@ Short Czech study guides covering all 12 TI topics, plus a calculator guide and 
 - [All theory in one PDF](work/out/08-teorie-vse.pdf) - all 12 topics, 82 pages, clickable table of contents.
 - [Final test](work/out/15-finalni-test.pdf) - all 12 topics (1a-6b), 7 tasks, 60 points, 60 minutes.
 - [Final test - answer key](work/out/15-finalni-test-reseni.pdf) - solutions and point allocation.
+- [Final test - filled solutions](work/out/15-finalni-test-reseni-vyplneno.pdf) - worked solutions and reasoning written into the blank test, dark red for solutions, syntax-coloured code.
 - [Final test - days 1-5, variant A](work/out/16-finalni-test-dny1-5-A.pdf) - topics 1a-5b, 7 tasks, 60 points, 60 minutes.
 - [Final test - days 1-5, variant A - answer key](work/out/16-finalni-test-dny1-5-A-reseni.pdf) - solutions and point allocation.
 - [Final test - days 1-5, variant A - filled solutions](work/out/16-finalni-test-dny1-5-A-reseni-vyplneno.pdf) - worked solutions and reasoning written into the blank test, dark red for solutions, syntax-coloured code.
@@ -46,6 +47,7 @@ python work/scripts/build_final_test_1_5_a.py
 python work/scripts/build_final_test_1_5_b.py
 python work/scripts/build_filled_solutions.py A
 python work/scripts/build_filled_solutions.py B
+python work/scripts/build_filled_solutions.py FULL
 python work/scripts/check_final_tests.py
 ```
 

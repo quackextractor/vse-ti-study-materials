@@ -131,6 +131,28 @@ and Kruskal recomputed correct; no clipping/overlap/overflow.
   pages 2/3/6; minor Czech wording "střed index 4"; both harmless and match
   the preserved blank layout/protected key wording.
 
+## Round 4: fresh critic on FULL (all 12 topics)
+
+Independent content/QA critic on the rebuilt FULL previews: no P0 and no P1.
+All 8 MC items, task 2 calculations, task 3 trace/complexity, task 4
+algorithm/trace/edges, task 5 truth table/UDNF/BST, task 6 BFS/DFS/Dijkstra/
+Kruskal, task 7 Huffman/grammar/RSA/Aho-Corasick/NP-completeness recomputed
+correct; no raw HTML, clipping, overlap, or overflow.
+
+Fixes made before/after that pass:
+- P0 fixed: FULL page 1 overflowed one MC solution onto an otherwise blank
+  page 2; added compact MC item spacing for FULL only, yielding the blank
+  test's 7-page layout with all task 1 content and solutions on page 1.
+- P1 fixed: MC option `<sub>0</sub>` HTML leaked literally into solution 1b;
+  MC solution rendering now converts simple sub tags to Unicode subscripts
+  (`n₀`) and strips residual markup.
+- P2 fixed: DFS solution panel now carries the item label like BFS; Huffman
+  note wording `správný`; `mezi 1 a n+1`; FULL task 4 edge-case line
+  (`[1,2,3] → 4`, empty → 1, all-negative → 1).
+- P2 left: standard implicit conjunction in UDNF terms, monospace variable
+  name `hodnoty` in plain prose; content is mathematically correct and
+  consistent with the protected key.
+
 ## Automated checks
 
 `python work/scripts/check_final_tests.py` runs structure/content/math/geometry
@@ -144,5 +166,7 @@ cost and answers; verifies blank/key builders untouched and baseline hashes.
 
 - Variant A: commit 3347514 "Add filled-solution variant A" on 2026-12-16,
   pushed to origin/main.
-- Variant B: pending.
-- Full: pending.
+- Variant B: commit dfbe5df "Add filled-solution variant B" on 2026-12-16,
+  pushed to origin/main.
+- Full: commit "Add filled-solution full variant" on 2026-12-16, pushed to
+  origin/main; includes shared polish and refreshed A/B outputs.
