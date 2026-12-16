@@ -33,6 +33,29 @@ if str(SCRIPTS) not in sys.path:
 import build_final_test as bft15            # noqa: E402
 import build_final_test_1_5_a as bft16a     # noqa: E402
 import build_final_test_1_5_b as bft16b     # noqa: E402
+import build_filled_solutions as bfsol      # noqa: E402
+import filled_solution_common as fsc        # noqa: E402
+
+# Filled-solution variants that must exist after each sequential commit:
+# A first, then A+B, then A+B+FULL.
+EXPECTED_FILLED = ["A"]
+FILLED_META = {
+    "A": {
+        "output": "16-finalni-test-dny1-5-A-reseni-vyplneno.pdf",
+        "blank": "16-finalni-test-dny1-5-A.pdf",
+        "key": "16-finalni-test-dny1-5-A-reseni.pdf",
+    },
+    "B": {
+        "output": "16-finalni-test-dny1-5-B-reseni-vyplneno.pdf",
+        "blank": "16-finalni-test-dny1-5-B.pdf",
+        "key": "16-finalni-test-dny1-5-B-reseni.pdf",
+    },
+    "FULL": {
+        "output": "15-finalni-test-reseni-vyplneno.pdf",
+        "blank": "15-finalni-test.pdf",
+        "key": "15-finalni-test-reseni.pdf",
+    },
+}
 
 BASELINES = {
     "work/out/15-finalni-test.pdf":
@@ -614,9 +637,13 @@ def check_stale_references():
         if not target.exists():
             fail(f"README link does not resolve: {link}")
             bad += 1
-    for req in ("16-finalni-test-dny1-5-A.pdf", "16-finalni-test-dny1-5-A-reseni.pdf",
-                "16-finalni-test-dny1-5-B.pdf", "16-finalni-test-dny1-5-B-reseni.pdf",
-                "build_final_test_1_5_a.py", "build_final_test_1_5_b.py"):
+    reqs = ["16-finalni-test-dny1-5-A.pdf", "16-finalni-test-dny1-5-A-reseni.pdf",
+            "16-finalni-test-dny1-5-B.pdf", "16-finalni-test-dny1-5-B-reseni.pdf",
+            "build_final_test_1_5_a.py", "build_final_test_1_5_b.py",
+            "build_filled_solutions.py", "docs/qa-notes-filled-solutions.md"]
+    for key in EXPECTED_FILLED:
+        reqs.append(FILLED_META[key]["output"])
+    for req in reqs:
         if req not in readme:
             fail(f"README missing reference to {req}")
     if bad == 0:
@@ -644,6 +671,24 @@ def check_mock_untouched():
             info("git status unavailable for mock files; existence checked only")
     except Exception as exc:
         info(f"git status unavailable for mock files ({exc}); existence checked only")
+    preserved = [
+        "work/scripts/build_final_test_1_5_a.py", "work/scripts/build_final_test_1_5_b.py",
+        "work/out/16-finalni-test-dny1-5-A.pdf", "work/out/16-finalni-test-dny1-5-A-reseni.pdf",
+        "work/out/16-finalni-test-dny1-5-B.pdf", "work/out/16-finalni-test-dny1-5-B-reseni.pdf",
+    ]
+    try:
+        proc = subprocess.run(
+            ["git", "status", "--porcelain", "--"] + preserved,
+            cwd=str(ROOT), capture_output=True, text=True, timeout=30)
+        if proc.returncode == 0:
+            if proc.stdout.strip():
+                fail(f"protected blank/key files modified: {proc.stdout.strip()}")
+            else:
+                ok("protected blank/key PDFs and builders unchanged (git clean)")
+        else:
+            info("git status unavailable for protected blank/key files; existence checked only")
+    except Exception as exc:
+        info(f"git status unavailable for protected blank/key files ({exc})")
 
 
 def run_builders():
@@ -651,6 +696,8 @@ def run_builders():
         SCRIPTS / "build_final_test.py",
         SCRIPTS / "build_final_test_1_5_a.py",
         SCRIPTS / "build_final_test_1_5_b.py",
+        SCRIPTS / "filled_solution_common.py",
+        SCRIPTS / "build_filled_solutions.py",
         SCRIPTS / "check_final_tests.py",
     ]
     for s in scripts:
@@ -669,6 +716,26 @@ def run_builders():
         if not callable(getattr(mod, "build_all", None)):
             fail(f"{name} does not expose callable build_all")
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
+
+    def pdf_semantic(blob):
+        doc = fitz.open(stream=blob, filetype="pdf")
+        h = hashlib.sha256()
+        meta = doc.metadata or {}
+        for k in ("title", "author", "subject"):
+            h.update(str(meta.get(k, "")).encode("utf-8"))
+        h.update(str(doc.page_count).encode())
+        for page in doc:
+            pm = page.get_pixmap(dpi=30)
+            h.update(pm.samples)
+        doc.close()
+        return h.hexdigest()
+
+    protected_rel = [
+        "work/out/16-finalni-test-dny1-5-A.pdf", "work/out/16-finalni-test-dny1-5-A-reseni.pdf",
+        "work/out/16-finalni-test-dny1-5-B.pdf", "work/out/16-finalni-test-dny1-5-B-reseni.pdf",
+    ]
+    saved = {rel: (ROOT / rel).read_bytes() for rel in protected_rel if (ROOT / rel).exists()}
+    before_sem = {rel: pdf_semantic(blob) for rel, blob in saved.items()}
     # Only variant A/B builders are executed; the comprehensive 15 test must
     # stay byte-identical, so build_final_test.py is never run in place.
     for name in ("build_final_test_1_5_a.py", "build_final_test_1_5_b.py"):
@@ -679,6 +746,43 @@ def run_builders():
             fail(f"build entry point failed: {name}: {proc.stdout} {proc.stderr}")
         else:
             ok(f"build entry point runs: {name}")
+    # Builders rewrite PDFs with a fresh creation timestamp; verify the
+    # protected blank/key content is semantically unchanged, then restore
+    # the committed bytes so the working tree stays clean.
+    for rel, blob in saved.items():
+        after = pdf_semantic((ROOT / rel).read_bytes())
+        if after != before_sem[rel]:
+            fail(f"protected blank/key content changed by rebuild: {rel}")
+        (ROOT / rel).write_bytes(blob)
+    if saved:
+        ok(f"protected blank/key PDFs semantically unchanged after rebuild; "
+           f"restored {len(saved)} original files")
+    for key, cfg in bfsol.VARIANTS.items():
+        try:
+            bfsol.validate_variant(cfg)
+            ok(f"filled variant config valid: {key}")
+        except Exception as exc:
+            fail(f"filled variant config invalid: {key}: {exc}")
+    for key in EXPECTED_FILLED:
+        out_path = OUT / FILLED_META[key]["output"]
+        saved_out = out_path.read_bytes() if out_path.exists() else None
+        before_out_sem = pdf_semantic(saved_out) if saved_out is not None else None
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS / "build_filled_solutions.py"), key],
+            cwd=str(ROOT), env=env, capture_output=True, text=True,
+            encoding="utf-8", timeout=120)
+        if proc.returncode != 0:
+            fail(f"filled build failed: {key}: {proc.stdout} {proc.stderr}")
+        else:
+            last = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else "ok"
+            ok(f"filled build entry point runs: {key} ({last})")
+            if saved_out is not None:
+                after_sem = pdf_semantic(out_path.read_bytes())
+                if after_sem != before_out_sem:
+                    fail(f"filled output content changed on rebuild: {key}")
+                # Preserve committed/working bytes despite fresh PDF timestamp.
+                out_path.write_bytes(saved_out)
+                ok(f"filled output semantically stable on rebuild; restored bytes: {key}")
     info("build_final_test.py not executed in place (15 PDFs validated as-is)")
 
 
@@ -690,7 +794,7 @@ def check_outputs():
         OUT / "16-finalni-test-dny1-5-A-reseni.pdf",
         OUT / "16-finalni-test-dny1-5-B.pdf",
         OUT / "16-finalni-test-dny1-5-B-reseni.pdf",
-    ]
+    ] + [OUT / FILLED_META[key]["output"] for key in EXPECTED_FILLED]
     for f in files:
         if not f.exists():
             fail(f"missing output PDF {f}")
@@ -2864,6 +2968,189 @@ def check_cross_tests():
         ok("A/B T7d topics/answers distinct (dynamic array vs hashing)")
 
 
+# ---------------------------------------------------------------- filled solutions
+SOLUTION_RED_INT = 0x8B0000
+INK_INT = 0x12314F
+
+
+def _hex_rgb(value):
+    value = value.lstrip("#")
+    return tuple(int(value[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def _rel_luminance(rgb):
+    def channel(c):
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (channel(c) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contrast_ratio(hex_a, hex_b):
+    la = _rel_luminance(_hex_rgb(hex_a))
+    lb = _rel_luminance(_hex_rgb(hex_b))
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def check_filled_solutions(key, blank_doc, key_doc, filled_doc, cfg):
+    module = cfg["module"]
+    TASKS = module.TASKS
+    label = f"filled-{key}"
+    if filled_doc.page_count != 7:
+        fail(f"{label}: expected 7 pages, got {filled_doc.page_count}")
+    else:
+        ok(f"{label}: 7 pages")
+    for i, page in enumerate(filled_doc):
+        r = page.rect
+        if abs(r.width - PAGE_W) > 0.6 or abs(r.height - PAGE_H) > 0.6:
+            fail(f"{label} p{i+1}: not A4 ({r.width:.2f}x{r.height:.2f})")
+        txt = page.get_text()
+        if "4EK153 – Teoretické základy informatiky" not in txt or \
+                f"strana {i+1} / 7" not in txt:
+            fail(f"{label} p{i+1}: footer missing")
+        red_chars = sum(len(s["text"]) for s in pdf_spans(page)
+                        if s["color"] == SOLUTION_RED_INT)
+        if red_chars < 30:
+            fail(f"{label} p{i+1}: too little dark-red solution text ({red_chars} chars)")
+    title = (filled_doc.metadata or {}).get("title", "") or ""
+    if "vyplněné řešení" not in title:
+        fail(f"{label}: metadata title lacks 'vyplněné řešení': {title!r}")
+    p1 = cflat(filled_doc[0].get_text())
+    for req in ("– vyplněné řešení", "Pokyny:", "Maximum: 60 bodů", "7 úloh",
+                "syntaktické chyby se nepenalizují", "slovní popis algoritmu",
+                "částečný počet bodů", "Pomůcky: propiska, kalkulačka (ne mobil)",
+                "Vzorové řešení je v tmavě červené", "barvy tokenů nejsou červené"):
+        if cflat(req) not in p1:
+            fail(f"{label} p1: missing required header/legend text {req!r}")
+    # Identical bytes to blank/key would mean the variant was not filled.
+    if sha256_of(OUT / FILLED_META[key]["output"]) == sha256_of(OUT / FILLED_META[key]["blank"]):
+        fail(f"{label}: filled PDF identical to blank PDF")
+    if sha256_of(OUT / FILLED_META[key]["output"]) == sha256_of(OUT / FILLED_META[key]["key"]):
+        fail(f"{label}: filled PDF identical to answer key PDF")
+    # Bounds: all non-footer text within printable content margins.
+    outside = 0
+    for i, page in enumerate(filled_doc):
+        for s in pdf_spans(page):
+            x0, y0, x1, y1 = s["bbox"]
+            if "strana " in s["text"] or "4EK153 –" in s["text"]:
+                continue
+            if x0 < 44 or x1 > 551 or y0 < 30 or y1 > 796:
+                outside += 1
+                if outside <= 5:
+                    fail(f"{label} p{i+1}: text outside content bounds "
+                         f"({x0:.1f},{y0:.1f},{x1:.1f},{y1:.1f}) {s['text'][:40]!r}")
+    if outside == 0:
+        ok(f"{label}: text within content bounds")
+    # MC parity: each item has solution line, correct option and reason.
+    p1_text = filled_doc[0].get_text()
+    p1_cf = cflat(p1_text)
+    for it in TASKS[0]["items"]:
+        idx = "ABCD".index(it["correct"])
+        opt = plain_html(it["options"][idx])
+        reason = plain_html(cfg["mc_reasons"][it["label"]])
+        if cflat(f"Řešení {it['label']}: {it['correct']})") not in p1_cf:
+            fail(f"{label} MC {it['label']}: solution answer line missing")
+        if cflat(opt) not in p1_cf:
+            fail(f"{label} MC {it['label']}: correct option text missing")
+        if cflat(reason) not in p1_cf:
+            fail(f"{label} MC {it['label']}: reasoning missing")
+    ok(f"{label}: MC solution lines, correct options and reasons present")
+    # Task 2/3 parity against key answers.
+    for ti in (1, 2):
+        page_cf = cflat(filled_doc[ti].get_text())
+        for it in TASKS[ti]["items"]:
+            if cflat(plain_html(it["answer"])) not in page_cf:
+                fail(f"{label} task{ti+1} {it['label']}: key answer not shown")
+    # Task 4: own code, walkthrough, complexity.
+    p4_cf = cflat(filled_doc[3].get_text())
+    for req in (cfg["own_walkthrough"], cfg["own_time"], cfg["own_memory"],
+                cfg["own_approach"]):
+        if cflat(req) not in p4_cf:
+            fail(f"{label} task4: own solution text missing: {req[:50]!r}")
+    fn = re.search(r"def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", TASKS[3]["sample_code"])
+    if fn and cflat(f"def {fn.group(1)}(") not in p4_cf:
+        fail(f"{label} task4: sample function code missing")
+    # Code block on p4: syntax colours, none dark red, sufficient contrast.
+    code_colors = {int(v.lstrip("#"), 16) for v in fsc._CODE_COLORS.values()}
+    mono_colors = set()
+    for s in pdf_spans(filled_doc[3]):
+        if "Mono" in s["font"]:
+            mono_colors.add(s["color"])
+    if SOLUTION_RED_INT in mono_colors:
+        fail(f"{label} task4: dark red found inside monospace code block")
+    if len(mono_colors & code_colors) < 4:
+        fail(f"{label} task4: code block has fewer than 4 syntax colours: "
+             f"{sorted(hex(c) for c in mono_colors & code_colors)}")
+    else:
+        ok(f"{label} task4: syntax-coloured code block without dark red "
+           f"({len(mono_colors & code_colors)} colours)")
+    for name, hx in fsc._CODE_COLORS.items():
+        cr = _contrast_ratio(hx, "#F8FAFC")
+        if cr < 4.5:
+            fail(f"{label}: code token colour {name} {hx} contrast {cr:.2f} < 4.5")
+    red_cr = _contrast_ratio("#8B0000", "#FBF5F5")
+    if red_cr < 7:
+        fail(f"{label}: solution red contrast {red_cr:.2f} < 7")
+    # Task 5 logic/trees: UDNF, BST inorder, ink tree, vector drawings.
+    p5 = filled_doc[4]
+    p5_flat = plain_html(TASKS[4]["items"][0]["answer"])
+    rest5 = p5_flat[p5_flat.find("UDNF"):] if "UDNF" in p5_flat else p5_flat
+    if "):" in rest5:
+        rest5 = rest5.split("):", 1)[1]
+    elif ":" in rest5:
+        rest5 = rest5.split(":", 1)[1]
+    tail = rest5.strip().rstrip(".")
+    if cflat(tail) not in cflat(p5.get_text()):
+        fail(f"{label} task5a: UDNF answer not shown")
+    bst_ans = plain_html(TASKS[4]["items"][1]["answer"])
+    m_in = re.search(r"Inorder:\s*([0-9,\s]+)", bst_ans)
+    if m_in and cflat(m_in.group(1)) not in cflat(p5.get_text()):
+        fail(f"{label} task5b: BST inorder not shown")
+    if len(p5.get_drawings()) < 10:
+        fail(f"{label} task5b: BST tree vector drawing missing")
+    ink5 = sum(len(s["text"]) for s in pdf_spans(p5) if s["color"] == INK_INT)
+    if ink5 < 5:
+        fail(f"{label} task5b: tree labels not in dark ink ({ink5} chars)")
+    # Task 6 graph: BFS/DFS sequences, working lines, MST working.
+    p6 = filled_doc[5]
+    p6_cf = cflat(p6.get_text())
+    ans6 = plain_html(TASKS[5]["items"][0]["answer"])
+    m_seq = re.search(r"BFS:\s*([A-Z,\s]+);\s*DFS:\s*([A-Z,\s]+)", ans6)
+    if not m_seq:
+        fail(f"{label} task6a: could not parse BFS/DFS answer for parity")
+    else:
+        if cflat(m_seq.group(1)) not in p6_cf:
+            fail(f"{label} task6a: BFS sequence not shown")
+        if cflat(m_seq.group(2)) not in p6_cf:
+            fail(f"{label} task6a: DFS sequence not shown")
+    for w in (cfg["graph_work"]["bfs"], cfg["graph_work"]["dfs"],
+              cfg["graph_work"]["mst"]):
+        if cflat(w) not in p6_cf:
+            fail(f"{label} task6: graph working text missing: {w[:45]!r}")
+    # Task 7: Huffman note/cost, grammar/RSA/append answers, ink tree.
+    p7 = filled_doc[6]
+    p7_cf = cflat(p7.get_text())
+    q7 = plain_html(TASKS[6]["items"][0]["question"])
+    freqs = {sym: int(n) for sym, n in re.findall(r"([A-Z]):\s*(\d+)", q7)}
+    if freqs:
+        total = sum(freq * len(cfg["codes"][sym]) for sym, freq in freqs.items())
+        if cflat(f"{total} bitů") not in p7_cf:
+            fail(f"{label} task7a: computed Huffman total {total} bitů missing")
+        if cflat(cfg["huffman_note"]) not in p7_cf:
+            fail(f"{label} task7a: Huffman note missing")
+        if cflat("Výpočet ceny:") not in p7_cf:
+            fail(f"{label} task7a: Huffman cost calculation line missing")
+    for it in TASKS[6]["items"][1:]:
+        if cflat(plain_html(it["answer"])) not in p7_cf:
+            fail(f"{label} task7 {it['label']}: key answer not shown")
+    if len(p7.get_drawings()) < 10:
+        fail(f"{label} task7a: Huffman tree vector drawing missing")
+    ink7 = sum(len(s["text"]) for s in pdf_spans(p7) if s["color"] == INK_INT)
+    if ink7 < 5:
+        fail(f"{label} task7a: tree labels not in dark ink ({ink7} chars)")
+    ok(f"{label}: content parity, red/ink/contrast checks complete")
+
+
 def render_pngs():
     temp = Path(os.environ.get("TEMP") or os.environ.get("TMP") or ".")
     out = temp / "opencode" / "final-tests-render"
@@ -2871,9 +3158,11 @@ def render_pngs():
     for stale in out.glob("*.png"):
         stale.unlink()
     paths = []
-    for fname in ("15-finalni-test.pdf", "15-finalni-test-reseni.pdf",
-                  "16-finalni-test-dny1-5-A.pdf", "16-finalni-test-dny1-5-A-reseni.pdf",
-                  "16-finalni-test-dny1-5-B.pdf", "16-finalni-test-dny1-5-B-reseni.pdf"):
+    fnames = ["15-finalni-test.pdf", "15-finalni-test-reseni.pdf",
+              "16-finalni-test-dny1-5-A.pdf", "16-finalni-test-dny1-5-A-reseni.pdf",
+              "16-finalni-test-dny1-5-B.pdf", "16-finalni-test-dny1-5-B-reseni.pdf"]
+    fnames += [FILLED_META[key]["output"] for key in EXPECTED_FILLED]
+    for fname in fnames:
         f = OUT / fname
         doc = fitz.open(f)
         stem = f.stem
@@ -2939,6 +3228,17 @@ def main():
         check_geometry(test, doc, key_doc)
         doc.close()
         key_doc.close()
+
+    for key in EXPECTED_FILLED:
+        print(f"\n-- filled-{key} --")
+        meta = FILLED_META[key]
+        blank_doc = fitz.open(OUT / meta["blank"])
+        key_doc = fitz.open(OUT / meta["key"])
+        filled_doc = fitz.open(OUT / meta["output"])
+        check_filled_solutions(key, blank_doc, key_doc, filled_doc, bfsol.VARIANTS[key])
+        blank_doc.close()
+        key_doc.close()
+        filled_doc.close()
 
     check_cross_tests()
     render_pngs()

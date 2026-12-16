@@ -9,6 +9,7 @@ Short Czech study guides covering all 12 TI topics, plus a calculator guide and 
 - [Final test - answer key](work/out/15-finalni-test-reseni.pdf) - solutions and point allocation.
 - [Final test - days 1-5, variant A](work/out/16-finalni-test-dny1-5-A.pdf) - topics 1a-5b, 7 tasks, 60 points, 60 minutes.
 - [Final test - days 1-5, variant A - answer key](work/out/16-finalni-test-dny1-5-A-reseni.pdf) - solutions and point allocation.
+- [Final test - days 1-5, variant A - filled solutions](work/out/16-finalni-test-dny1-5-A-reseni-vyplneno.pdf) - worked solutions and reasoning written into the blank test, dark red for solutions, syntax-coloured code.
 - [Final test - days 1-5, variant B](work/out/16-finalni-test-dny1-5-B.pdf) - different questions covering topics 1a-5b, 7 tasks, 60 points, 60 minutes.
 - [Final test - days 1-5, variant B - answer key](work/out/16-finalni-test-dny1-5-B-reseni.pdf) - solutions and point allocation.
 - [Mock midterm](work/out/10-zkusebni-test.pdf) - first six topics, 5 tasks, 40 points, 45 minutes.
@@ -42,8 +43,11 @@ python work/scripts/check_calc_pdf.py work/out/08-teorie-vse.pdf
 python work/scripts/build_final_test.py
 python work/scripts/build_final_test_1_5_a.py
 python work/scripts/build_final_test_1_5_b.py
+python work/scripts/build_filled_solutions.py A
 python work/scripts/check_final_tests.py
 ```
+
+Filled-solution variants QA notes: [docs/qa-notes-filled-solutions.md](docs/qa-notes-filled-solutions.md).
 
 The quiz bank lives in the separate `vse-problemy-kviz` repository.
 
